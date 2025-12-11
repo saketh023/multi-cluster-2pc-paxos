@@ -1,5 +1,5 @@
 @echo off
-REM stop_servers.bat - Stop all Paxos server processes
+REM stop_servers.bat - Stop all server processes
 
 echo Stopping all Paxos Banking servers...
 echo ======================================
@@ -15,7 +15,6 @@ taskkill /FI "WINDOWTITLE eq Node 7*" /F 2>nul
 taskkill /FI "WINDOWTITLE eq Node 8*" /F 2>nul
 taskkill /FI "WINDOWTITLE eq Node 9*" /F 2>nul
 
-REM Alternative: Kill all server.exe processes (more aggressive)
 taskkill /IM server.exe /F 2>nul
 
 echo All server processes terminated.

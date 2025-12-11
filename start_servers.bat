@@ -1,5 +1,5 @@
 @echo off
-REM start_servers.bat - Start all 9 Paxos servers in separate windows
+REM start_servers.bat - Start 9 server nodes
 
 echo Starting Server Nodes...
 echo ================================

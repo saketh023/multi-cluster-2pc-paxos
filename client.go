@@ -85,6 +85,26 @@ func (bs *BenchmarkStats) GetStats() (count int, avgTime time.Duration, minTime 
 	return count, avgTime, minTime, maxTime
 }
 
+// Global shard mapping that persists across test sets
+var (
+	shardMapping = map[int]int{
+		// Initialize with default range-based mapping
+		// Cluster 1: 1-3000, Cluster 2: 3001-6000, Cluster 3: 6001-9000
+	}
+	shardMappingMu sync.RWMutex
+	
+	// Transaction history for resharding analysis (only last test set)
+	transactionHistory []ReshardTransaction
+	transactionHistoryMu sync.Mutex
+)
+
+// ReshardTransaction tracks a transaction for resharding analysis
+type ReshardTransaction struct {
+	Sender   int
+	Receiver int
+	IsReadWrite bool
+}
+
 // Client represents a banking client
 type Client struct {
 	ID            string
@@ -874,23 +894,51 @@ func flushSystemState(nodeAddresses map[int]string) error {
 	return nil
 }
 
+// getClusterForAccount determines which cluster maintains an account
+// Returns cluster number (1, 2, or 3)
+func getClusterForAccount(accountID int) int {
+	shardMappingMu.RLock()
+	defer shardMappingMu.RUnlock()
+	
+	// Check custom mapping first
+	if cluster, exists := shardMapping[accountID]; exists {
+		return cluster
+	}
+	
+	// Fall back to default range-based mapping
+	if accountID >= 1 && accountID <= 3000 {
+		return 1
+	} else if accountID >= 3001 && accountID <= 6000 {
+		return 2
+	} else if accountID >= 6001 && accountID <= 9000 {
+		return 3
+	}
+	
+	return 1 // Default
+}
+
 // getClusterLeaderForAccount determines which cluster leader to contact based on account ID
 // Returns the leader node ID (1 for C1, 4 for C2, 7 for C3)
 func getClusterLeaderForAccount(accountID string) int {
-	// Parse as integer for range-based mapping
+	// Parse as integer
 	id, err := strconv.Atoi(accountID)
-	if err == nil {
-		if id >= 1 && id <= 3000 {
-			return 1 // Cluster 1 leader
-		} else if id >= 3001 && id <= 6000 {
-			return 4 // Cluster 2 leader
-		} else if id >= 6001 && id <= 9000 {
-			return 7 // Cluster 3 leader
-		}
+	if err != nil {
+		return 1 // Default to cluster 1 leader
 	}
-
-	// Default to cluster 1 leader for invalid accounts
-	return 1
+	
+	cluster := getClusterForAccount(id)
+	
+	// Map cluster to leader node ID
+	switch cluster {
+	case 1:
+		return 1
+	case 2:
+		return 4
+	case 3:
+		return 7
+	default:
+		return 1
+	}
 }
 
 // RunTestSet executes a complete test set with retry support
@@ -898,6 +946,11 @@ func RunTestSet(nodeAddresses map[int]string, testSet TestSet, clientInstances m
 	fmt.Printf("\n=== Executing Test Set %d ===\n", testSet.SetNumber)
 	fmt.Printf("Live nodes: %v\n", testSet.LiveNodes)
 	fmt.Printf("Transactions: %d\n", len(testSet.Transactions))
+
+	// Clear transaction history for new test set (keep only last set for resharding)
+	transactionHistoryMu.Lock()
+	transactionHistory = make([]ReshardTransaction, 0)
+	transactionHistoryMu.Unlock()
 
 	// Set node statuses before executing transactions
 	err := setNodeStatuses(nodeAddresses, testSet.LiveNodes)
@@ -1021,6 +1074,19 @@ func RunTestSet(nodeAddresses map[int]string, testSet TestSet, clientInstances m
 
 		fmt.Printf("Transaction %d/%d: (%s->%s,%d)\n",
 			i+1, len(testSet.Transactions), trans.Sender, trans.Receiver, trans.Amount)
+
+		// Track transaction for resharding analysis (read-write only)
+		senderID, _ := strconv.Atoi(trans.Sender)
+		receiverID, _ := strconv.Atoi(trans.Receiver)
+		if senderID > 0 && receiverID > 0 {
+			transactionHistoryMu.Lock()
+			transactionHistory = append(transactionHistory, ReshardTransaction{
+				Sender:      senderID,
+				Receiver:    receiverID,
+				IsReadWrite: true,
+			})
+			transactionHistoryMu.Unlock()
+		}
 
 		// Get or create client instance (maintain state across transactions)
 		client, exists := clientInstances[trans.Sender]
@@ -1555,7 +1621,7 @@ func showInteractiveMenu(nodeAddresses map[int]string, testSetStats *BenchmarkSt
 		fmt.Println("2. PrintBalance - Get balance for a specific client ID")
 		fmt.Println("3. PrintView - Get NEW-VIEW history from all servers")
 		fmt.Println("4. Performance - Show throughput and latency metrics")
-		fmt.Println("5. PrintReshard - Show resharding events")
+		fmt.Println("5. PrintReshard - Analyze and optimize data sharding")
 		fmt.Println("6. Continue to next test set")
 
 		// Read user input
@@ -1835,37 +1901,191 @@ func printPerformance(testSetStats *BenchmarkStats) {
 
 // printReshard displays resharding events
 func printReshard(serverAddresses map[int]string) {
-	fmt.Println("\n" + strings.Repeat("=", 70))
-	fmt.Println("Resharding Events")
-	fmt.Println(strings.Repeat("=", 70))
+	fmt.Println("\n" + strings.Repeat("=", 80))
+	fmt.Println("PrintReshard - ANALYZE AND OPTIMIZE DATA SHARDING")
+	fmt.Println(strings.Repeat("=", 80))
 
-	// Query all nodes for resharding events
-	for nodeID := 1; nodeID <= 9; nodeID++ {
-		address, exists := serverAddresses[nodeID]
-		if !exists {
-			continue
-		}
+	// Analyze transaction history and suggest resharding
+	transactionHistoryMu.Lock()
+	defer transactionHistoryMu.Unlock()
 
-		conn, err := grpc.Dial(address, grpc.WithTransportCredentials(insecure.NewCredentials()))
-		if err != nil {
-			fmt.Printf("[Node %d] Connection failed: %v\n", nodeID, err)
-			continue
-		}
-
-		client := pb.NewPaxosNodeClient(conn)
-		ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
-
-		// Note: Would need ReshardingEvents RPC - placeholder for now
-		// res, err := client.GetReshardingEvents(ctx, &pb.ReshardRequest{})
-		_ = client
-		_ = ctx
-
-		cancel()
-		conn.Close()
-
-		fmt.Printf("[Node %d] Resharding events available via RPC (to be implemented)\n", nodeID)
+	if len(transactionHistory) == 0 {
+		fmt.Println("No transactions in history. Nothing to reshard.")
+		fmt.Println(strings.Repeat("=", 80))
+		return
 	}
-	fmt.Println(strings.Repeat("=", 70))
+
+	fmt.Printf("Analyzing %d transactions from last test set...\n\n", len(transactionHistory))
+
+	// Count cross-shard transactions and account interactions
+	type AccountPair struct {
+		account1 int
+		account2 int
+	}
+	
+	edgeCount := make(map[AccountPair]int)
+	accountCluster := make(map[int]int)
+	
+	// Build interaction graph
+	for _, txn := range transactionHistory {
+		if !txn.IsReadWrite {
+			continue // Skip read-only
+		}
+		
+		// Get current clusters
+		cluster1 := getClusterForAccount(txn.Sender)
+		cluster2 := getClusterForAccount(txn.Receiver)
+		
+		accountCluster[txn.Sender] = cluster1
+		accountCluster[txn.Receiver] = cluster2
+		
+		// Count interaction (edge weight)
+		pair := AccountPair{
+			account1: min(txn.Sender, txn.Receiver),
+			account2: max(txn.Sender, txn.Receiver),
+		}
+		edgeCount[pair]++
+	}
+	
+	// Count current cross-shard transactions
+	crossShardCount := 0
+	for pair, count := range edgeCount {
+		cluster1 := getClusterForAccount(pair.account1)
+		cluster2 := getClusterForAccount(pair.account2)
+		if cluster1 != cluster2 {
+			crossShardCount += count
+		}
+	}
+	
+	fmt.Printf("Current cross-shard transaction count: %d (%.1f%%)\n",
+		crossShardCount,
+		float64(crossShardCount)*100.0/float64(len(transactionHistory)))
+	
+	// Find accounts involved in cross-shard transactions
+	type AccountMove struct {
+		accountID   int
+		fromCluster int
+		toCluster   int
+		benefit     int // Number of cross-shard txns eliminated
+	}
+	
+	var suggestedMoves []AccountMove
+	
+	// Analyze each account involved in cross-shard transactions
+	accountInteractions := make(map[int]map[int]int) // account -> cluster -> interaction count
+	
+	for pair, count := range edgeCount {
+		cluster1 := getClusterForAccount(pair.account1)
+		cluster2 := getClusterForAccount(pair.account2)
+		
+		if cluster1 != cluster2 {
+			// Track interactions with other clusters
+			if accountInteractions[pair.account1] == nil {
+				accountInteractions[pair.account1] = make(map[int]int)
+			}
+			accountInteractions[pair.account1][cluster2] += count
+			
+			if accountInteractions[pair.account2] == nil {
+				accountInteractions[pair.account2] = make(map[int]int)
+			}
+			accountInteractions[pair.account2][cluster1] += count
+		}
+	}
+	
+	// Suggest moves for accounts with strong affinity to other clusters
+	for accountID, clusterCounts := range accountInteractions {
+		currentCluster := getClusterForAccount(accountID)
+		
+		// Find best cluster based on interaction frequency
+		maxInteractions := 0
+		bestCluster := currentCluster
+		
+		for cluster, count := range clusterCounts {
+			if count > maxInteractions {
+				maxInteractions = count
+				bestCluster = cluster
+			}
+		}
+		
+		// Only suggest move if there's significant benefit
+		if bestCluster != currentCluster && maxInteractions > 1 {
+			suggestedMoves = append(suggestedMoves, AccountMove{
+				accountID:   accountID,
+				fromCluster: currentCluster,
+				toCluster:   bestCluster,
+				benefit:     maxInteractions,
+			})
+		}
+	}
+	
+	// Sort moves by benefit (highest first)
+	for i := 0; i < len(suggestedMoves); i++ {
+		for j := i + 1; j < len(suggestedMoves); j++ {
+			if suggestedMoves[j].benefit > suggestedMoves[i].benefit {
+				suggestedMoves[i], suggestedMoves[j] = suggestedMoves[j], suggestedMoves[i]
+			}
+		}
+	}
+	
+	// Display and apply resharding suggestions
+	if len(suggestedMoves) == 0 {
+		fmt.Println("\n✓ Current sharding is optimal - no resharding needed.")
+	} else {
+		fmt.Printf("\n=== Suggested Data Migrations ===\n")
+		fmt.Printf("%-15s %-20s %-10s\n", "Account ID", "Migration", "Benefit")
+		fmt.Println(strings.Repeat("-", 80))
+		
+		shardMappingMu.Lock()
+		for _, move := range suggestedMoves {
+			fmt.Printf("(%d, c%d, c%d)   %d → %d   %d cross-shard txns eliminated\n",
+				move.accountID,
+				move.fromCluster,
+				move.toCluster,
+				move.fromCluster,
+				move.toCluster,
+				move.benefit)
+			
+			// Apply the move to global shard mapping
+			shardMapping[move.accountID] = move.toCluster
+		}
+		shardMappingMu.Unlock()
+		
+		// Calculate new cross-shard count
+		newCrossShardCount := 0
+		for pair, count := range edgeCount {
+			cluster1 := getClusterForAccount(pair.account1)
+			cluster2 := getClusterForAccount(pair.account2)
+			if cluster1 != cluster2 {
+				newCrossShardCount += count
+			}
+		}
+		
+		improvement := crossShardCount - newCrossShardCount
+		fmt.Printf("\n=== Resharding Summary ===\n")
+		fmt.Printf("Accounts moved: %d\n", len(suggestedMoves))
+		fmt.Printf("Cross-shard transactions: %d → %d (reduced by %d)\n",
+			crossShardCount, newCrossShardCount, improvement)
+		fmt.Printf("Improvement: %.1f%%\n",
+			float64(improvement)*100.0/float64(crossShardCount))
+		fmt.Println("\n✓ Resharding complete. New mapping will be used for subsequent test sets.")
+	}
+	
+	fmt.Println(strings.Repeat("=", 80))
+}
+
+// Helper functions for min/max
+func min(a, b int) int {
+	if a < b {
+		return a
+	}
+	return b
+}
+
+func max(a, b int) int {
+	if a > b {
+		return a
+	}
+	return b
 }
 
 func getLogs(serverAddresses map[int]string) {
