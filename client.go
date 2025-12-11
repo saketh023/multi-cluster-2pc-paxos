@@ -92,16 +92,16 @@ var (
 		// Cluster 1: 1-3000, Cluster 2: 3001-6000, Cluster 3: 6001-9000
 	}
 	shardMappingMu sync.RWMutex
-	
+
 	// Transaction history for resharding analysis (only last test set)
-	transactionHistory []ReshardTransaction
+	transactionHistory   []ReshardTransaction
 	transactionHistoryMu sync.Mutex
 )
 
 // ReshardTransaction tracks a transaction for resharding analysis
 type ReshardTransaction struct {
-	Sender   int
-	Receiver int
+	Sender      int
+	Receiver    int
 	IsReadWrite bool
 }
 
@@ -899,12 +899,12 @@ func flushSystemState(nodeAddresses map[int]string) error {
 func getClusterForAccount(accountID int) int {
 	shardMappingMu.RLock()
 	defer shardMappingMu.RUnlock()
-	
+
 	// Check custom mapping first
 	if cluster, exists := shardMapping[accountID]; exists {
 		return cluster
 	}
-	
+
 	// Fall back to default range-based mapping
 	if accountID >= 1 && accountID <= 3000 {
 		return 1
@@ -913,7 +913,7 @@ func getClusterForAccount(accountID int) int {
 	} else if accountID >= 6001 && accountID <= 9000 {
 		return 3
 	}
-	
+
 	return 1 // Default
 }
 
@@ -925,9 +925,9 @@ func getClusterLeaderForAccount(accountID string) int {
 	if err != nil {
 		return 1 // Default to cluster 1 leader
 	}
-	
+
 	cluster := getClusterForAccount(id)
-	
+
 	// Map cluster to leader node ID
 	switch cluster {
 	case 1:
@@ -1922,23 +1922,23 @@ func printReshard(serverAddresses map[int]string) {
 		account1 int
 		account2 int
 	}
-	
+
 	edgeCount := make(map[AccountPair]int)
 	accountCluster := make(map[int]int)
-	
+
 	// Build interaction graph
 	for _, txn := range transactionHistory {
 		if !txn.IsReadWrite {
 			continue // Skip read-only
 		}
-		
+
 		// Get current clusters
 		cluster1 := getClusterForAccount(txn.Sender)
 		cluster2 := getClusterForAccount(txn.Receiver)
-		
+
 		accountCluster[txn.Sender] = cluster1
 		accountCluster[txn.Receiver] = cluster2
-		
+
 		// Count interaction (edge weight)
 		pair := AccountPair{
 			account1: min(txn.Sender, txn.Receiver),
@@ -1946,7 +1946,7 @@ func printReshard(serverAddresses map[int]string) {
 		}
 		edgeCount[pair]++
 	}
-	
+
 	// Count current cross-shard transactions
 	crossShardCount := 0
 	for pair, count := range edgeCount {
@@ -1956,11 +1956,11 @@ func printReshard(serverAddresses map[int]string) {
 			crossShardCount += count
 		}
 	}
-	
+
 	fmt.Printf("Current cross-shard transaction count: %d (%.1f%%)\n",
 		crossShardCount,
 		float64(crossShardCount)*100.0/float64(len(transactionHistory)))
-	
+
 	// Find accounts involved in cross-shard transactions
 	type AccountMove struct {
 		accountID   int
@@ -1968,45 +1968,45 @@ func printReshard(serverAddresses map[int]string) {
 		toCluster   int
 		benefit     int // Number of cross-shard txns eliminated
 	}
-	
+
 	var suggestedMoves []AccountMove
-	
+
 	// Analyze each account involved in cross-shard transactions
 	accountInteractions := make(map[int]map[int]int) // account -> cluster -> interaction count
-	
+
 	for pair, count := range edgeCount {
 		cluster1 := getClusterForAccount(pair.account1)
 		cluster2 := getClusterForAccount(pair.account2)
-		
+
 		if cluster1 != cluster2 {
 			// Track interactions with other clusters
 			if accountInteractions[pair.account1] == nil {
 				accountInteractions[pair.account1] = make(map[int]int)
 			}
 			accountInteractions[pair.account1][cluster2] += count
-			
+
 			if accountInteractions[pair.account2] == nil {
 				accountInteractions[pair.account2] = make(map[int]int)
 			}
 			accountInteractions[pair.account2][cluster1] += count
 		}
 	}
-	
+
 	// Suggest moves for accounts with strong affinity to other clusters
 	for accountID, clusterCounts := range accountInteractions {
 		currentCluster := getClusterForAccount(accountID)
-		
+
 		// Find best cluster based on interaction frequency
 		maxInteractions := 0
 		bestCluster := currentCluster
-		
+
 		for cluster, count := range clusterCounts {
 			if count > maxInteractions {
 				maxInteractions = count
 				bestCluster = cluster
 			}
 		}
-		
+
 		// Only suggest move if there's significant benefit
 		if bestCluster != currentCluster && maxInteractions > 1 {
 			suggestedMoves = append(suggestedMoves, AccountMove{
@@ -2017,7 +2017,7 @@ func printReshard(serverAddresses map[int]string) {
 			})
 		}
 	}
-	
+
 	// Sort moves by benefit (highest first)
 	for i := 0; i < len(suggestedMoves); i++ {
 		for j := i + 1; j < len(suggestedMoves); j++ {
@@ -2026,7 +2026,7 @@ func printReshard(serverAddresses map[int]string) {
 			}
 		}
 	}
-	
+
 	// Display and apply resharding suggestions
 	if len(suggestedMoves) == 0 {
 		fmt.Println("\n✓ Current sharding is optimal - no resharding needed.")
@@ -2034,7 +2034,7 @@ func printReshard(serverAddresses map[int]string) {
 		fmt.Printf("\n=== Suggested Data Migrations ===\n")
 		fmt.Printf("%-15s %-20s %-10s\n", "Account ID", "Migration", "Benefit")
 		fmt.Println(strings.Repeat("-", 80))
-		
+
 		shardMappingMu.Lock()
 		for _, move := range suggestedMoves {
 			fmt.Printf("(%d, c%d, c%d)   %d → %d   %d cross-shard txns eliminated\n",
@@ -2044,12 +2044,12 @@ func printReshard(serverAddresses map[int]string) {
 				move.fromCluster,
 				move.toCluster,
 				move.benefit)
-			
+
 			// Apply the move to global shard mapping
 			shardMapping[move.accountID] = move.toCluster
 		}
 		shardMappingMu.Unlock()
-		
+
 		// Calculate new cross-shard count
 		newCrossShardCount := 0
 		for pair, count := range edgeCount {
@@ -2059,7 +2059,7 @@ func printReshard(serverAddresses map[int]string) {
 				newCrossShardCount += count
 			}
 		}
-		
+
 		improvement := crossShardCount - newCrossShardCount
 		fmt.Printf("\n=== Resharding Summary ===\n")
 		fmt.Printf("Accounts moved: %d\n", len(suggestedMoves))
@@ -2069,7 +2069,7 @@ func printReshard(serverAddresses map[int]string) {
 			float64(improvement)*100.0/float64(crossShardCount))
 		fmt.Println("\n✓ Resharding complete. New mapping will be used for subsequent test sets.")
 	}
-	
+
 	fmt.Println(strings.Repeat("=", 80))
 }
 
