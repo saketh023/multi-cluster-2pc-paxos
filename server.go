@@ -141,25 +141,6 @@ func (s *PaxosServer) startFailureDetectionTimer() {
 		s.state.NodeID, s.state.LeaderTimeout)
 	s.state.mu.Unlock()
 
-	s.runFailureDetectionLoop()
-}
-
-// startFailureDetectionTimerNoCheck is called when TimerRunning flag is already set (to prevent TOCTOU race)
-func (s *PaxosServer) startFailureDetectionTimerNoCheck() {
-	s.state.mu.Lock()
-	s.state.LastHeartbeat = time.Now()
-	// Leader Detection timeout: 2s to detect crashed leader
-	s.state.LeaderTimeout = 2 * time.Second
-	fmt.Printf("[Node %d] Starting request-based failure detection timer (timeout: %v)\n",
-		s.state.NodeID, s.state.LeaderTimeout)
-	s.state.mu.Unlock()
-
-	s.runFailureDetectionLoop()
-}
-
-// runFailureDetectionLoop is the main timer loop (extracted for reuse)
-func (s *PaxosServer) runFailureDetectionLoop() {
-
 	ticker := time.NewTicker(100 * time.Millisecond) // Polling: 100ms background monitoring
 	defer ticker.Stop()
 
@@ -608,18 +589,15 @@ func (s *PaxosServer) SendAccept(ctx context.Context, req *pb.AcceptMessage) (*p
 		return nil, fmt.Errorf("node is inactive")
 	}
 
-	// Reset heartbeat - received message from leader
-	s.state.LastHeartbeat = time.Now()
-
-	// Start timer only if we're a follower (not leader) and timer not already running
-	// IMPORTANT: Leaders should NEVER start failure detection timers
-	// Set TimerRunning flag BEFORE starting goroutine to prevent TOCTOU race
+	// Start timer on first message if not running (request based timer)
 	if !s.state.IsLeader && !s.state.TimerRunning {
-		s.state.TimerRunning = true
 		s.state.mu.Unlock()
-		go s.startFailureDetectionTimerNoCheck()
+		go s.startFailureDetectionTimer()
 		s.state.mu.Lock()
 	}
+
+	// Reset heartbeat - received message from leader
+	s.state.LastHeartbeat = time.Now()
 
 	// Update current leader (the one sending ACCEPT messages)
 	s.state.CurrentLeaderID = int(req.NodeId)
@@ -669,21 +647,18 @@ func (s *PaxosServer) SendCommit(ctx context.Context, req *pb.CommitMessage) (*p
 		return &pb.Response{Success: false, Message: "node inactive"}, nil
 	}
 
+	// Start timer on first message if not running (request-based timer)
+	if !s.state.IsLeader && !s.state.TimerRunning {
+		s.state.mu.Unlock()
+		go s.startFailureDetectionTimer()
+		s.state.mu.Lock()
+	}
+
 	// Reset heartbeat - received message from leader
 	s.state.LastHeartbeat = time.Now()
 
 	fmt.Printf("[Node %d] Received COMMIT from node %d for seq %d\n",
 		s.state.NodeID, req.NodeId, req.SequenceNumber)
-
-	// Start timer only if we're a follower (not leader) and timer not already running
-	// IMPORTANT: Leaders should NEVER start failure detection timers
-	// Set TimerRunning flag BEFORE starting goroutine to prevent TOCTOU race
-	if !s.state.IsLeader && !s.state.TimerRunning {
-		s.state.TimerRunning = true
-		s.state.mu.Unlock()
-		go s.startFailureDetectionTimerNoCheck()
-		s.state.mu.Lock()
-	}
 
 	s.state.mu.Unlock()
 	s.state.mu.Lock()
@@ -788,16 +763,10 @@ func (s *PaxosServer) SendNewView(ctx context.Context, req *pb.NewViewMessage) (
 		}
 	}
 
-	// Start timer ONLY if:
-	// 1. We are NOT the leader (followers need to monitor leader)
-	// 2. This NEW-VIEW is from a DIFFERENT node (not self-sent)
-	// 3. Timer is not already running
-	// IMPORTANT: Leaders processing their own NEW-VIEW should NEVER start timers
-	// Set TimerRunning flag BEFORE starting goroutine to prevent TOCTOU race
-	if !s.state.IsLeader && int(req.NodeId) != s.state.NodeID && !s.state.TimerRunning {
-		s.state.TimerRunning = true
+	// Start timer on first message if not running and we're a follower (request-based timer)
+	if !s.state.IsLeader && !s.state.TimerRunning {
 		s.state.mu.Unlock()
-		go s.startFailureDetectionTimerNoCheck()
+		go s.startFailureDetectionTimer()
 		s.state.mu.Lock()
 	}
 

@@ -1,0 +1,1610 @@
+Starting Paxos Node 1 in Cluster 1
+[Server Init] Initializing node 1 in cluster 1
+[Node 1] Creating new Paxos server
+[Node 1] Creating new Paxos server
+[Node 1] Server created: 3 nodes, majority=2, can tolerate 1 failures
+[DB] Cluster 1 (Node 1) initialized with accounts 1-3000 (3000 accounts)
+[DB] Database initialized for node 1 at db/node_1.db
+[Server Init] Node 1 fully initialized
+[Node 1] Setting leader status to: true
+[Node 1] New leader with ballot (1,1)
+[Node 1] Set as initial leader of cluster 1
+[Node 1] Starting gRPC server on localhost:9001
+[Node 1] Server ready on localhost:9001
+Node 1 running on localhost:9001
+[Node 1] Status changed: true -> true (active)
+[Node 1] FLUSHING SYSTEM STATE
+[DB] Cluster 1 (Node 1) initialized with accounts 1-3000 (3000 accounts)
+[Node 1] System state flushed successfully
+[Node 1] Status changed: true -> true (active)
+[Node 1] Acquiring locks on sender=1001 and receiver=1002
+[Node 1] Successfully acquired locks on both accounts
+[Node 1] Processing as leader - Starting Paxos protocol
+[Node 1] Phase 1: Broadcasting ACCEPT message for seq 1
+[Node 1] Broadcasting ACCEPT to all nodes for seq 1 (phase: )
+[Node 1] Received ACCEPT from node 1 (leader) for seq 1
+[Node 1] Accepting ACCEPT message for seq 1
+[Node 1] Sending ACCEPTED for seq 1
+[Node 1] Self-accepted for seq 1
+[Node 1] Node 3 accepted for seq 1
+[Node 1] Node 2 accepted for seq 1
+[Node 1] Received majority (2) ACCEPTED responses for seq 1
+[Node 1] Executing with DB persistence: 1001 -> 1002, amount: 1
+[Node 1] Transaction executed and persisted successfully
+[Node 1] Leader executed transaction: success (seq=1)
+[Node 1] Phase 2: Broadcasting COMMIT message for seq 1
+[Node 1] Broadcasting COMMIT to all nodes for seq 1
+[Node 1] Transaction completed successfully
+[Node 1] Received COMMIT from node 1 for seq 1
+[Node 1] Transaction seq 1 already executed (client 1001, timestamp 1765387906675), skipping re-execution
+[Node 1] Self-committed for seq 1
+[Node 1] Released locks on sender=1001 and receiver=1002 (err=<nil>)
+[Node 1] Node 2 committed for seq 1
+[Node 1] Node 3 committed for seq 1
+[Node 1] Received balance request (querying database)
+[Node 1] Sending balance response with 3000 accounts from database
+[Node 1] Received balance request (querying database)
+[Node 1] Sending balance response with 3000 accounts from database
+[Node 1] FLUSHING SYSTEM STATE
+[DB] Cluster 1 (Node 1) initialized with accounts 1-3000 (3000 accounts)
+[Node 1] System state flushed successfully
+[Node 1] Status changed: true -> true (active)
+[Node 1] Acquiring locks on sender=1001 and receiver=1002
+[Node 1] Successfully acquired locks on both accounts
+[Node 1] Processing as leader - Starting Paxos protocol
+[Node 1] Phase 1: Broadcasting ACCEPT message for seq 1
+[Node 1] Broadcasting ACCEPT to all nodes for seq 1 (phase: )
+[Node 1] Received ACCEPT from node 1 (leader) for seq 1
+[Node 1] Accepting ACCEPT message for seq 1
+[Node 1] Sending ACCEPTED for seq 1
+[Node 1] Self-accepted for seq 1
+[Node 1] Node 2 accepted for seq 1
+[Node 1] Received majority (2) ACCEPTED responses for seq 1
+[Node 1] Executing with DB persistence: 1001 -> 1002, amount: 1
+[Node 1] Transaction executed and persisted successfully
+[Node 1] Leader executed transaction: success (seq=1)
+[Node 1] Phase 2: Broadcasting COMMIT message for seq 1
+[Node 1] Broadcasting COMMIT to all nodes for seq 1
+[Node 1] Transaction completed successfully
+[Node 1] Released locks on sender=1001 and receiver=1002 (err=<nil>)
+[Node 1] Received COMMIT from node 1 for seq 1
+[Node 1] Transaction seq 1 already executed (client 1001, timestamp 1765387918309), skipping re-execution
+[Node 1] Self-committed for seq 1
+[Node 1] Node 3 committed for seq 1
+[Node 1] Acquiring locks on sender=1003 and receiver=1004
+[Node 1] Successfully acquired locks on both accounts
+[Node 1] Processing as leader - Starting Paxos protocol
+[Node 1] Phase 1: Broadcasting ACCEPT message for seq 2
+[Node 1] Broadcasting ACCEPT to all nodes for seq 2 (phase: )
+[Node 1] Received ACCEPT from node 1 (leader) for seq 2
+[Node 1] Accepting ACCEPT message for seq 2
+[Node 1] Sending ACCEPTED for seq 2
+[Node 1] Self-accepted for seq 2
+[Node 1] Node 2 committed for seq 1
+[Node 1] Node 2 accepted for seq 2
+[Node 1] Received majority (2) ACCEPTED responses for seq 2
+[Node 1] Executing with DB persistence: 1003 -> 1004, amount: 1
+[Node 1] Transaction executed and persisted successfully
+[Node 1] Leader executed transaction: success (seq=2)
+[Node 1] Phase 2: Broadcasting COMMIT message for seq 2
+[Node 1] Broadcasting COMMIT to all nodes for seq 2
+[Node 1] Transaction completed successfully
+[Node 1] Released locks on sender=1003 and receiver=1004 (err=<nil>)
+[Node 1] Received COMMIT from node 1 for seq 2
+[Node 1] Transaction seq 2 already executed (client 1003, timestamp 1765387918819), skipping re-execution
+[Node 1] Self-committed for seq 2
+[Node 1] Node 3 committed for seq 2
+[Node 1] Node 2 committed for seq 2
+[Node 1] Acquiring locks on sender=1005 and receiver=1006
+[Node 1] Successfully acquired locks on both accounts
+[Node 1] Processing as leader - Starting Paxos protocol
+[Node 1] Phase 1: Broadcasting ACCEPT message for seq 3
+[Node 1] Broadcasting ACCEPT to all nodes for seq 3 (phase: )
+[Node 1] Received ACCEPT from node 1 (leader) for seq 3
+[Node 1] Accepting ACCEPT message for seq 3
+[Node 1] Sending ACCEPTED for seq 3
+[Node 1] Self-accepted for seq 3
+[Node 1] Failed to get majority ACCEPTED responses (got 1, need 2)
+[Node 1] Released locks on sender=1005 and receiver=1006 (err=failed to reach consensus)
+[Node 1] Acquiring locks on sender=1005 and receiver=1006
+[Node 1] Successfully acquired locks on both accounts
+[Node 1] Processing as leader - Starting Paxos protocol
+[Node 1] Phase 1: Broadcasting ACCEPT message for seq 3
+[Node 1] Broadcasting ACCEPT to all nodes for seq 3 (phase: )
+[Node 1] Received ACCEPT from node 1 (leader) for seq 3
+[Node 1] Accepting ACCEPT message for seq 3
+[Node 1] Sending ACCEPTED for seq 3
+[Node 1] Self-accepted for seq 3
+[Node 1] Failed to get majority ACCEPTED responses (got 1, need 2)
+[Node 1] Released locks on sender=1005 and receiver=1006 (err=failed to reach consensus)
+[Node 1] Acquiring locks on sender=1005 and receiver=1006
+[Node 1] Successfully acquired locks on both accounts
+[Node 1] Processing as leader - Starting Paxos protocol
+[Node 1] Phase 1: Broadcasting ACCEPT message for seq 3
+[Node 1] Broadcasting ACCEPT to all nodes for seq 3 (phase: )
+[Node 1] Received ACCEPT from node 1 (leader) for seq 3
+[Node 1] Accepting ACCEPT message for seq 3
+[Node 1] Sending ACCEPTED for seq 3
+[Node 1] Self-accepted for seq 3
+[Node 1] Failed to get majority ACCEPTED responses (got 1, need 2)
+[Node 1] Released locks on sender=1005 and receiver=1006 (err=failed to reach consensus)
+[Node 1] Acquiring locks on sender=1005 and receiver=1006
+[Node 1] Successfully acquired locks on both accounts
+[Node 1] Processing as leader - Starting Paxos protocol
+[Node 1] Phase 1: Broadcasting ACCEPT message for seq 3
+[Node 1] Broadcasting ACCEPT to all nodes for seq 3 (phase: )
+[Node 1] Received ACCEPT from node 1 (leader) for seq 3
+[Node 1] Accepting ACCEPT message for seq 3
+[Node 1] Sending ACCEPTED for seq 3
+[Node 1] Self-accepted for seq 3
+[Node 1] Failed to get majority ACCEPTED responses (got 1, need 2)
+[Node 1] Released locks on sender=1005 and receiver=1006 (err=failed to reach consensus)
+[Node 1] Acquiring locks on sender=1005 and receiver=1006
+[Node 1] Successfully acquired locks on both accounts
+[Node 1] Processing as leader - Starting Paxos protocol
+[Node 1] Phase 1: Broadcasting ACCEPT message for seq 3
+[Node 1] Broadcasting ACCEPT to all nodes for seq 3 (phase: )
+[Node 1] Received ACCEPT from node 1 (leader) for seq 3
+[Node 1] Accepting ACCEPT message for seq 3
+[Node 1] Sending ACCEPTED for seq 3
+[Node 1] Self-accepted for seq 3
+[Node 1] Failed to get majority ACCEPTED responses (got 1, need 2)
+[Node 1] Released locks on sender=1005 and receiver=1006 (err=failed to reach consensus)
+[Node 1] Received balance request (querying database)
+[Node 1] Sending balance response with 3000 accounts from database
+[Node 1] Received balance request (querying database)
+[Node 1] Sending balance response with 3000 accounts from database
+[Node 1] FLUSHING SYSTEM STATE
+[DB] Cluster 1 (Node 1) initialized with accounts 1-3000 (3000 accounts)
+[Node 1] System state flushed successfully
+[Node 1] Status changed: true -> true (active)
+[Node 1] Received committed log request, sending 0 entries
+[Node 1] Received committed log request, sending 0 entries
+[Node 1] Received committed log request, sending 0 entries
+[Node 1] Received committed log request, sending 0 entries
+[Node 1] REJECT: Transaction sender 6011 belongs to cluster 3, not cluster 1
+[Node 1] Received balance request (querying database)
+[Node 1] Sending balance response with 3000 accounts from database
+[Node 1] FLUSHING SYSTEM STATE
+[DB] Cluster 1 (Node 1) initialized with accounts 1-3000 (3000 accounts)
+[Node 1] System state flushed successfully
+[Node 1] Status changed: true -> true (active)
+[Node 1] Received balance request (querying database)
+[Node 1] Sending balance response with 3000 accounts from database
+[Node 1] FLUSHING SYSTEM STATE
+[DB] Cluster 1 (Node 1) initialized with accounts 1-3000 (3000 accounts)
+[Node 1] System state flushed successfully
+[Node 1] Status changed: true -> true (active)
+[Node 1] Note: Receiver 3001 belongs to cluster 2 (cross-shard transaction)
+[Node 1] Processing 2PC: 1001 (C1) -> 3001 (C2)
+[2PC Coordinator] Running Paxos-P for seq 1 (txID: 2PC-1765387999-109350700)
+[Node 1] Broadcasting ACCEPT to all nodes for seq 1 (phase: P)
+[Node 1] Received ACCEPT from node 1 (leader) for seq 1
+[Node 1] Accepting ACCEPT message for seq 1
+[Node 1] Sending ACCEPTED for seq 1
+[Node 1] Self-accepted for seq 1
+[Node 1] Node 2 accepted for seq 1
+[2PC Coordinator] PREPARE phase completed: updated sender 1001 balance (10 -> 9)
+[2PC] Found participant cluster 2 leader: node 4
+[2PC Coordinator] Sending PREPARE to participant cluster 2 leader (node 4 at localhost:9004)
+[2PC Coordinator] Received PREPARED from participant
+[2PC Coordinator] Running Paxos-C for seq 1 (txID: 2PC-1765387999-109350700)
+[Node 1] Broadcasting ACCEPT to all nodes for seq 1 (phase: C)
+[Node 1] Received ACCEPT from node 1 (leader) for seq 1
+[Node 1] Accepting ACCEPT message for seq 1
+[Node 1] Sending ACCEPTED for seq 1
+[Node 1] Self-accepted for seq 1
+[Node 1] Node 2 accepted for seq 1
+[2PC] Found participant cluster 2 leader: node 4
+[2PC Coordinator] Sending COMMIT to participant cluster 2 leader (node 4 at localhost:9004)
+[2PC Coordinator] Transaction 2PC-1765387999-109350700 COMMITTED successfully
+[Node 1] Leader query: Current leader is node 1
+[Node 1] [2PC Participant] Received PREPARE for txID=2PC-1765388000-83737900, receiver=1002, amount=1
+[Node 1] [2PC Participant] Running Paxos-P for seq 2 (txID: 2PC-1765388000-83737900)
+[Node 1] Broadcasting ACCEPT to all nodes for seq 2 (phase: P)
+[Node 1] Received ACCEPT from node 1 (leader) for seq 2
+[Node 1] Accepting ACCEPT message for seq 2
+[Node 1] Sending ACCEPTED for seq 2
+[Node 1] Self-accepted for seq 2
+[Node 1] Node 2 accepted for seq 2
+[Node 1] [2PC Participant] PREPARE phase completed: updated receiver 1002 balance (10 -> 11)
+[Node 1] Leader query: Current leader is node 1
+[Node 1] [2PC Participant] Received COMMIT for txID=2PC-1765388000-83737900, receiver=1002
+[Node 1] [2PC Participant] Running Paxos-C for seq 2 (txID: 2PC-1765388000-83737900)
+[Node 1] Broadcasting ACCEPT to all nodes for seq 2 (phase: C)
+[Node 1] Received ACCEPT from node 1 (leader) for seq 2
+[Node 1] Accepting ACCEPT message for seq 2
+[Node 1] Sending ACCEPTED for seq 2
+[Node 1] Self-accepted for seq 2
+[Node 1] Node 2 accepted for seq 2
+[Node 1] [2PC Participant] Transaction 2PC-1765388000-83737900 COMMITTED
+[Node 1] Received balance request (querying database)
+[Node 1] Sending balance response with 3000 accounts from database
+[Node 1] Received balance request (querying database)
+[Node 1] Sending balance response with 3000 accounts from database
+
+Starting Paxos Node 2 in Cluster 1
+[Server Init] Initializing node 2 in cluster 1
+[Node 2] Creating new Paxos server
+[Node 2] Creating new Paxos server
+[Node 2] Server created: 3 nodes, majority=2, can tolerate 1 failures
+[DB] Cluster 1 (Node 2) initialized with accounts 1-3000 (3000 accounts)
+[DB] Database initialized for node 2 at db/node_2.db
+[Server Init] Node 2 fully initialized
+[Node 2] Starting as follower, will monitor leader when transactions arrive
+[Node 2] Starting gRPC server on localhost:9002
+[Node 2] Server ready on localhost:9002
+Node 2 running on localhost:9002
+[Node 2] Status changed: true -> true (active)
+[Node 2] FLUSHING SYSTEM STATE
+[DB] Cluster 1 (Node 2) initialized with accounts 1-3000 (3000 accounts)
+[Node 2] System state flushed successfully
+[Node 2] Status changed: true -> true (active)
+[Node 2] Received ACCEPT from node 1 (leader) for seq 1
+[Node 2] Accepting ACCEPT message for seq 1
+[Node 2] Sending ACCEPTED for seq 1
+[Node 2] Starting request-based failure detection timer (timeout: 2s)
+[Node 2] Received COMMIT from node 1 for seq 1
+[Node 2] Executing with DB persistence: 1001 -> 1002, amount: 1
+[Node 2] Transaction executed and persisted successfully
+[Node 2] Transaction committed and executed: success (seq=1)
+[Node 2]  LEADER TIMEOUT DETECTED! (2.04s since last message)
+[Node 2] Initiating leader election
+[Node 2] Election already in progress, skipping
+[Node 2] Received balance request (querying database)
+[Node 2] Sending balance response with 3000 accounts from database
+[Node 2] FLUSHING SYSTEM STATE
+[DB] Cluster 1 (Node 2) initialized with accounts 1-3000 (3000 accounts)
+[Node 2] Stopped existing timer during flush
+[Node 2] System state flushed successfully
+[Node 2] Status changed: true -> true (active)
+[Node 2] Received ACCEPT from node 1 (leader) for seq 1
+[Node 2] Accepting ACCEPT message for seq 1
+[Node 2] Sending ACCEPTED for seq 1
+[Node 2] Starting request-based failure detection timer (timeout: 2s)
+[Node 2] Stopping failure detection timer
+[Node 2] Received COMMIT from node 1 for seq 1
+[Node 2] Executing with DB persistence: 1001 -> 1002, amount: 1
+[Node 2] Transaction executed and persisted successfully
+[Node 2] Transaction committed and executed: success (seq=1)
+[Node 2] Starting request-based failure detection timer (timeout: 2s)
+[Node 2] Received ACCEPT from node 1 (leader) for seq 2
+[Node 2] Accepting ACCEPT message for seq 2
+[Node 2] Sending ACCEPTED for seq 2
+[Node 2] Received COMMIT from node 1 for seq 2
+[Node 2] Executing with DB persistence: 1003 -> 1004, amount: 1
+[Node 2] Transaction executed and persisted successfully
+[Node 2] Transaction committed and executed: success (seq=2)
+[Node 2] Status changed: true -> false (inactive)
+[Node 2] Stopping failure detection timer
+[Node 2] Received balance request (querying database)
+[Node 2] Sending balance response with 3000 accounts from database
+[Node 2] FLUSHING SYSTEM STATE
+[DB] Cluster 1 (Node 2) initialized with accounts 1-3000 (3000 accounts)
+[Node 2] System state flushed successfully
+[Node 2] Becoming active - will catch up asynchronously
+[Node 2] Status changed: false -> true (active)
+[Node 2] Starting async catch-up from leader
+[Node 2] Found leader at node 1, requesting committed log
+[Node 2] Received 0 committed entries from leader, currently at seq 0
+[Node 2] Catch-up complete: executed 0 missing transactions, now at seq 0
+[Node 2] Successfully caught up with leader
+[Node 2] Received balance request (querying database)
+[Node 2] Sending balance response with 3000 accounts from database
+[Node 2] FLUSHING SYSTEM STATE
+[DB] Cluster 1 (Node 2) initialized with accounts 1-3000 (3000 accounts)
+[Node 2] System state flushed successfully
+[Node 2] Status changed: true -> true (active)
+[Node 2] Received balance request (querying database)
+[Node 2] Sending balance response with 3000 accounts from database
+[Node 2] FLUSHING SYSTEM STATE
+[DB] Cluster 1 (Node 2) initialized with accounts 1-3000 (3000 accounts)
+[Node 2] System state flushed successfully
+[Node 2] Status changed: true -> true (active)
+[Node 2] Received ACCEPT from node 1 (leader) for seq 1
+[Node 2] Accepting ACCEPT message for seq 1
+[Node 2] Sending ACCEPTED for seq 1
+[Node 2] Starting request-based failure detection timer (timeout: 2s)
+[Node 2] Received ACCEPT from node 1 (leader) for seq 1
+[Node 2] Accepting ACCEPT message for seq 1
+[Node 2] Sending ACCEPTED for seq 1
+[Node 2] Received ACCEPT from node 1 (leader) for seq 2
+[Node 2] Accepting ACCEPT message for seq 2
+[Node 2] Sending ACCEPTED for seq 2
+[Node 2] Received ACCEPT from node 1 (leader) for seq 2
+[Node 2] Accepting ACCEPT message for seq 2
+[Node 2] Sending ACCEPTED for seq 2
+[Node 2]  LEADER TIMEOUT DETECTED! (2.05s since last message)
+[Node 2] Initiating leader election
+[Node 2] Election already in progress, skipping
+[Node 2] Received balance request (querying database)
+[Node 2] Sending balance response with 3000 accounts from database
+
+Starting Paxos Node 3 in Cluster 1
+[Server Init] Initializing node 3 in cluster 1
+[Node 3] Creating new Paxos server
+[Node 3] Creating new Paxos server
+[Node 3] Server created: 3 nodes, majority=2, can tolerate 1 failures
+[DB] Cluster 1 (Node 3) initialized with accounts 1-3000 (3000 accounts)
+[DB] Database initialized for node 3 at db/node_3.db
+[Server Init] Node 3 fully initialized
+[Node 3] Starting as follower, will monitor leader when transactions arrive
+[Node 3] Starting gRPC server on localhost:9003
+[Node 3] Server ready on localhost:9003
+Node 3 running on localhost:9003
+[Node 3] Status changed: true -> true (active)
+[Node 3] FLUSHING SYSTEM STATE
+[DB] Cluster 1 (Node 3) initialized with accounts 1-3000 (3000 accounts)
+[Node 3] System state flushed successfully
+[Node 3] Status changed: true -> true (active)
+[Node 3] Received ACCEPT from node 1 (leader) for seq 1
+[Node 3] Accepting ACCEPT message for seq 1
+[Node 3] Sending ACCEPTED for seq 1
+[Node 3] Starting request-based failure detection timer (timeout: 2s)
+[Node 3] Received COMMIT from node 1 for seq 1
+[Node 3] Executing with DB persistence: 1001 -> 1002, amount: 1
+[Node 3] Transaction executed and persisted successfully
+[Node 3] Transaction committed and executed: success (seq=1)
+[Node 3]  LEADER TIMEOUT DETECTED! (2.04s since last message)
+[Node 3] Initiating leader election
+[Node 3] Election already in progress, skipping
+[Node 3] Received balance request (querying database)
+[Node 3] Sending balance response with 3000 accounts from database
+[Node 3] FLUSHING SYSTEM STATE
+[DB] Cluster 1 (Node 3) initialized with accounts 1-3000 (3000 accounts)
+[Node 3] Stopped existing timer during flush
+[Node 3] System state flushed successfully
+[Node 3] Status changed: true -> false (inactive)
+[Node 3] Received balance request (querying database)
+[Node 3] Sending balance response with 3000 accounts from database
+[Node 3] FLUSHING SYSTEM STATE
+[DB] Cluster 1 (Node 3) initialized with accounts 1-3000 (3000 accounts)
+[Node 3] System state flushed successfully
+[Node 3] Becoming active - will catch up asynchronously
+[Node 3] Status changed: false -> true (active)
+[Node 3] Starting async catch-up from leader
+[Node 3] Found leader at node 1, requesting committed log
+[Node 3] Received 0 committed entries from leader, currently at seq 0
+[Node 3] Catch-up complete: executed 0 missing transactions, now at seq 0
+[Node 3] Successfully caught up with leader
+[Node 3] Received balance request (querying database)
+[Node 3] Sending balance response with 3000 accounts from database
+[Node 3] FLUSHING SYSTEM STATE
+[DB] Cluster 1 (Node 3) initialized with accounts 1-3000 (3000 accounts)
+[Node 3] System state flushed successfully
+[Node 3] Status changed: true -> true (active)
+[Node 3] Received balance request (querying database)
+[Node 3] Sending balance response with 3000 accounts from database
+[Node 3] FLUSHING SYSTEM STATE
+[DB] Cluster 1 (Node 3) initialized with accounts 1-3000 (3000 accounts)
+[Node 3] System state flushed successfully
+[Node 3] Status changed: true -> false (inactive)
+[Node 3] Received balance request (querying database)
+[Node 3] Sending balance response with 3000 accounts from database
+
+Starting Paxos Node 4 in Cluster 2
+[Server Init] Initializing node 4 in cluster 2
+[Node 4] Creating new Paxos server
+[Node 4] Creating new Paxos server
+[Node 4] Server created: 3 nodes, majority=2, can tolerate 1 failures
+[DB] Cluster 2 (Node 4) initialized with accounts 3001-6000 (3000 accounts)
+[DB] Database initialized for node 4 at db/node_4.db
+[Server Init] Node 4 fully initialized
+[Node 4] Setting leader status to: true
+[Node 4] New leader with ballot (1,4)
+[Node 4] Set as initial leader of cluster 2
+[Node 4] Starting gRPC server on localhost:9004
+[Node 4] Server ready on localhost:9004
+Node 4 running on localhost:9004
+[Node 4] Status changed: true -> true (active)
+[Node 4] FLUSHING SYSTEM STATE
+[DB] Cluster 2 (Node 4) initialized with accounts 3001-6000 (3000 accounts)
+[Node 4] System state flushed successfully
+[Node 4] Status changed: true -> true (active)
+[Node 4] Acquiring locks on sender=3001 and receiver=3002
+[Node 4] Successfully acquired locks on both accounts
+[Node 4] Processing as leader - Starting Paxos protocol
+[Node 4] Phase 1: Broadcasting ACCEPT message for seq 1
+[Node 4] Broadcasting ACCEPT to all nodes for seq 1 (phase: )
+[Node 4] Received ACCEPT from node 4 (leader) for seq 1
+[Node 4] Accepting ACCEPT message for seq 1
+[Node 4] Sending ACCEPTED for seq 1
+[Node 4] Self-accepted for seq 1
+[Node 4] Node 5 accepted for seq 1
+[Node 4] Node 6 accepted for seq 1
+[Node 4] Received majority (2) ACCEPTED responses for seq 1
+[Node 4] Executing with DB persistence: 3001 -> 3002, amount: 1
+[Node 4] Transaction executed and persisted successfully
+[Node 4] Leader executed transaction: success (seq=1)
+[Node 4] Phase 2: Broadcasting COMMIT message for seq 1
+[Node 4] Broadcasting COMMIT to all nodes for seq 1
+[Node 4] Transaction completed successfully
+[Node 4] Released locks on sender=3001 and receiver=3002 (err=<nil>)
+[Node 4] Received COMMIT from node 4 for seq 1
+[Node 4] Transaction seq 1 already executed (client 3001, timestamp 1765387907170), skipping re-execution
+[Node 4] Self-committed for seq 1
+[Node 4] Node 5 committed for seq 1
+[Node 4] Node 6 committed for seq 1
+[Node 4] Received balance request (querying database)
+[Node 4] Sending balance response with 3000 accounts from database
+[Node 4] Received balance request (querying database)
+[Node 4] Sending balance response with 3000 accounts from database
+[Node 4] FLUSHING SYSTEM STATE
+[DB] Cluster 2 (Node 4) initialized with accounts 3001-6000 (3000 accounts)
+[Node 4] System state flushed successfully
+[Node 4] Status changed: true -> true (active)
+[Node 4] Acquiring locks on sender=3001 and receiver=3002
+[Node 4] Successfully acquired locks on both accounts
+[Node 4] Processing as leader - Starting Paxos protocol
+[Node 4] Phase 1: Broadcasting ACCEPT message for seq 1
+[Node 4] Broadcasting ACCEPT to all nodes for seq 1 (phase: )
+[Node 4] Received ACCEPT from node 4 (leader) for seq 1
+[Node 4] Accepting ACCEPT message for seq 1
+[Node 4] Sending ACCEPTED for seq 1
+[Node 4] Self-accepted for seq 1
+[Node 4] Node 5 accepted for seq 1
+[Node 4] Received majority (2) ACCEPTED responses for seq 1
+[Node 4] Executing with DB persistence: 3001 -> 3002, amount: 1
+[Node 4] Transaction executed and persisted successfully
+[Node 4] Leader executed transaction: success (seq=1)
+[Node 4] Phase 2: Broadcasting COMMIT message for seq 1
+[Node 4] Broadcasting COMMIT to all nodes for seq 1
+[Node 4] Transaction completed successfully
+[Node 4] Released locks on sender=3001 and receiver=3002 (err=<nil>)
+[Node 4] Received COMMIT from node 4 for seq 1
+[Node 4] Transaction seq 1 already executed (client 3001, timestamp 1765387920008), skipping re-execution
+[Node 4] Self-committed for seq 1
+[Node 4] Node 6 committed for seq 1
+[Node 4] Node 5 committed for seq 1
+[Node 4] Acquiring locks on sender=3003 and receiver=3004
+[Node 4] Successfully acquired locks on both accounts
+[Node 4] Processing as leader - Starting Paxos protocol
+[Node 4] Phase 1: Broadcasting ACCEPT message for seq 2
+[Node 4] Broadcasting ACCEPT to all nodes for seq 2 (phase: )
+[Node 4] Received ACCEPT from node 4 (leader) for seq 2
+[Node 4] Accepting ACCEPT message for seq 2
+[Node 4] Sending ACCEPTED for seq 2
+[Node 4] Self-accepted for seq 2
+[Node 4] Failed to get majority ACCEPTED responses (got 1, need 2)
+[Node 4] Released locks on sender=3003 and receiver=3004 (err=failed to reach consensus)
+[Node 4] Received balance request (querying database)
+[Node 4] Sending balance response with 3000 accounts from database
+[Node 4] Received balance request (querying database)
+[Node 4] Sending balance response with 3000 accounts from database
+[Node 4] FLUSHING SYSTEM STATE
+[DB] Cluster 2 (Node 4) initialized with accounts 3001-6000 (3000 accounts)
+[Node 4] System state flushed successfully
+[Node 4] Status changed: true -> true (active)
+[Node 4] Received committed log request, sending 0 entries
+[Node 4] Received committed log request, sending 0 entries
+[Node 4] Received committed log request, sending 0 entries
+[Node 4] Received committed log request, sending 0 entries
+[Node 4] Received balance request (querying database)
+[Node 4] Sending balance response with 3000 accounts from database
+[Node 4] FLUSHING SYSTEM STATE
+[DB] Cluster 2 (Node 4) initialized with accounts 3001-6000 (3000 accounts)
+[Node 4] System state flushed successfully
+[Node 4] Status changed: true -> true (active)
+[Node 4] Acquiring locks on sender=3001 and receiver=3002
+[Node 4] Successfully acquired locks on both accounts
+[Node 4] Processing as leader - Starting Paxos protocol
+[Node 4] Phase 1: Broadcasting ACCEPT message for seq 1
+[Node 4] Broadcasting ACCEPT to all nodes for seq 1 (phase: )
+[Node 4] Received ACCEPT from node 4 (leader) for seq 1
+[Node 4] Accepting ACCEPT message for seq 1
+[Node 4] Sending ACCEPTED for seq 1
+[Node 4] Self-accepted for seq 1
+[Node 4] Node 5 accepted for seq 1
+[Node 4] Received majority (2) ACCEPTED responses for seq 1
+[Node 4] Executing with DB persistence: 3001 -> 3002, amount: 1
+[Node 4] Node 6 accepted for seq 1
+[Node 4] Transaction executed and persisted successfully
+[Node 4] Leader executed transaction: success (seq=1)
+[Node 4] Phase 2: Broadcasting COMMIT message for seq 1
+[Node 4] Broadcasting COMMIT to all nodes for seq 1
+[Node 4] Transaction completed successfully
+[Node 4] Released locks on sender=3001 and receiver=3002 (err=<nil>)
+[Node 4] Received COMMIT from node 4 for seq 1
+[Node 4] Transaction seq 1 already executed (client 3001, timestamp 1765387981425), skipping re-execution
+[Node 4] Self-committed for seq 1
+[Node 4] Acquiring locks on sender=3004 and receiver=3005
+[Node 4] Successfully acquired locks on both accounts
+[Node 4] Processing as leader - Starting Paxos protocol
+[Node 4] Phase 1: Broadcasting ACCEPT message for seq 2
+[Node 4] Broadcasting ACCEPT to all nodes for seq 2 (phase: )
+[Node 4] Received ACCEPT from node 4 (leader) for seq 2
+[Node 4] Accepting ACCEPT message for seq 2
+[Node 4] Sending ACCEPTED for seq 2
+[Node 4] Self-accepted for seq 2
+[Node 4] Node 5 committed for seq 1
+[Node 4] Node 5 accepted for seq 2
+[Node 4] Received majority (2) ACCEPTED responses for seq 2
+[Node 4] Executing with DB persistence: 3004 -> 3005, amount: 1
+[Node 4] Node 6 committed for seq 1
+[Node 4] Node 6 accepted for seq 2
+[Node 4] Transaction executed and persisted successfully
+[Node 4] Leader executed transaction: success (seq=2)
+[Node 4] Phase 2: Broadcasting COMMIT message for seq 2
+[Node 4] Broadcasting COMMIT to all nodes for seq 2
+[Node 4] Transaction completed successfully
+[Node 4] Released locks on sender=3004 and receiver=3005 (err=<nil>)
+[Node 4] Received COMMIT from node 4 for seq 2
+[Node 4] Transaction seq 2 already executed (client 3004, timestamp 1765387981859), skipping re-execution
+[Node 4] Self-committed for seq 2
+[Node 4] Acquiring locks on sender=3004 and receiver=3006
+[Node 4] Successfully acquired locks on both accounts
+[Node 4] Processing as leader - Starting Paxos protocol
+[Node 4] Phase 1: Broadcasting ACCEPT message for seq 3
+[Node 4] Broadcasting ACCEPT to all nodes for seq 3 (phase: )
+[Node 4] Received ACCEPT from node 4 (leader) for seq 3
+[Node 4] Accepting ACCEPT message for seq 3
+[Node 4] Sending ACCEPTED for seq 3
+[Node 4] Self-accepted for seq 3
+[Node 4] Node 6 committed for seq 2
+[Node 4] Node 5 committed for seq 2
+[Node 4] Node 6 accepted for seq 3
+[Node 4] Node 5 accepted for seq 3
+[Node 4] Received majority (2) ACCEPTED responses for seq 3
+[Node 4] Executing with DB persistence: 3004 -> 3006, amount: 9
+[Node 4] Transaction executed and persisted successfully
+[Node 4] Leader executed transaction: success (seq=3)
+[Node 4] Phase 2: Broadcasting COMMIT message for seq 3
+[Node 4] Broadcasting COMMIT to all nodes for seq 3
+[Node 4] Transaction completed successfully
+[Node 4] Released locks on sender=3004 and receiver=3006 (err=<nil>)
+[Node 4] Received COMMIT from node 4 for seq 3
+[Node 4] Transaction seq 3 already executed (client 3004, timestamp 1765387982485), skipping re-execution
+[Node 4] Self-committed for seq 3
+[Node 4] Acquiring locks on sender=3001 and receiver=3003
+[Node 4] Successfully acquired locks on both accounts
+[Node 4] Processing as leader - Starting Paxos protocol
+[Node 4] Phase 1: Broadcasting ACCEPT message for seq 4
+[Node 4] Broadcasting ACCEPT to all nodes for seq 4 (phase: )
+[Node 4] Received ACCEPT from node 4 (leader) for seq 4
+[Node 4] Accepting ACCEPT message for seq 4
+[Node 4] Sending ACCEPTED for seq 4
+[Node 4] Self-accepted for seq 4
+[Node 4] Node 6 committed for seq 3
+[Node 4] Node 5 accepted for seq 4
+[Node 4] Node 5 committed for seq 3
+[Node 4] Received majority (2) ACCEPTED responses for seq 4
+[Node 4] Node 6 accepted for seq 4
+[Node 4] Executing with DB persistence: 3001 -> 3003, amount: 10
+[Node 4] Transaction failed: insufficient balance (has 9, needs 10)
+[Node 4] Leader executed transaction: failed (seq=4)
+[Node 4] Phase 2: Broadcasting COMMIT message for seq 4
+[Node 4] Broadcasting COMMIT to all nodes for seq 4
+[Node 4] Transaction completed successfully
+[Node 4] Released locks on sender=3001 and receiver=3003 (err=<nil>)
+[Node 4] Received COMMIT from node 4 for seq 4
+[Node 4] Executing with DB persistence: 3001 -> 3003, amount: 10
+[Node 4] Transaction failed: insufficient balance (has 9, needs 10)
+[Node 4] Transaction committed and executed: failed (seq=4)
+[Node 4] Self-committed for seq 4
+[Node 4] Node 5 committed for seq 4
+[Node 4] Node 6 committed for seq 4
+[Node 4] Received balance request (querying database)
+[Node 4] Sending balance response with 3000 accounts from database
+[Node 4] Received balance request (querying database)
+[Node 4] Sending balance response with 3000 accounts from database
+[Node 4] Received balance request (querying database)
+[Node 4] Sending balance response with 3000 accounts from database
+[Node 4] Received balance request (querying database)
+[Node 4] Sending balance response with 3000 accounts from database
+[Node 4] FLUSHING SYSTEM STATE
+[DB] Cluster 2 (Node 4) initialized with accounts 3001-6000 (3000 accounts)
+[Node 4] System state flushed successfully
+[Node 4] Status changed: true -> true (active)
+[Node 4] Leader query: Current leader is node 4
+[Node 4] [2PC Participant] Received PREPARE for txID=2PC-1765387999-109350700, receiver=3001, amount=1
+[Node 4] [2PC Participant] Running Paxos-P for seq 1 (txID: 2PC-1765387999-109350700)
+[Node 4] Broadcasting ACCEPT to all nodes for seq 1 (phase: P)
+[Node 4] Received ACCEPT from node 4 (leader) for seq 1
+[Node 4] Accepting ACCEPT message for seq 1
+[Node 4] Sending ACCEPTED for seq 1
+[Node 4] Self-accepted for seq 1
+[Node 4] Node 5 accepted for seq 1
+[Node 4] [2PC Participant] PREPARE phase completed: updated receiver 3001 balance (10 -> 11)
+[Node 4] Leader query: Current leader is node 4
+[Node 4] [2PC Participant] Received COMMIT for txID=2PC-1765387999-109350700, receiver=3001
+[Node 4] [2PC Participant] Running Paxos-C for seq 1 (txID: 2PC-1765387999-109350700)
+[Node 4] Broadcasting ACCEPT to all nodes for seq 1 (phase: C)
+[Node 4] Received ACCEPT from node 4 (leader) for seq 1
+[Node 4] Accepting ACCEPT message for seq 1
+[Node 4] Sending ACCEPTED for seq 1
+[Node 4] Self-accepted for seq 1
+[Node 4] Node 5 accepted for seq 1
+[Node 4] [2PC Participant] Transaction 2PC-1765387999-109350700 COMMITTED
+[Node 4] Note: Receiver 6001 belongs to cluster 3 (cross-shard transaction)
+[Node 4] Processing 2PC: 3002 (C2) -> 6001 (C3)
+[2PC Coordinator] Running Paxos-P for seq 2 (txID: 2PC-1765387999-580487900)
+[Node 4] Broadcasting ACCEPT to all nodes for seq 2 (phase: P)
+[Node 4] Received ACCEPT from node 4 (leader) for seq 2
+[Node 4] Accepting ACCEPT message for seq 2
+[Node 4] Sending ACCEPTED for seq 2
+[Node 4] Self-accepted for seq 2
+[Node 4] Node 5 accepted for seq 2
+[2PC Coordinator] PREPARE phase completed: updated sender 3002 balance (10 -> 9)
+[2PC] Found participant cluster 3 leader: node 7
+[2PC Coordinator] Sending PREPARE to participant cluster 3 leader (node 7 at localhost:9007)
+[2PC Coordinator] Received PREPARED from participant
+[2PC Coordinator] Running Paxos-C for seq 2 (txID: 2PC-1765387999-580487900)
+[Node 4] Broadcasting ACCEPT to all nodes for seq 2 (phase: C)
+[Node 4] Received ACCEPT from node 4 (leader) for seq 2
+[Node 4] Accepting ACCEPT message for seq 2
+[Node 4] Sending ACCEPTED for seq 2
+[Node 4] Self-accepted for seq 2
+[Node 4] Node 5 accepted for seq 2
+[2PC] Found participant cluster 3 leader: node 7
+[2PC Coordinator] Sending COMMIT to participant cluster 3 leader (node 7 at localhost:9007)
+[2PC Coordinator] Transaction 2PC-1765387999-580487900 COMMITTED successfully
+[Node 4] Received balance request (querying database)
+[Node 4] Sending balance response with 3000 accounts from database
+[Node 4] Received balance request (querying database)
+[Node 4] Sending balance response with 3000 accounts from database
+
+Starting Paxos Node 5 in Cluster 2
+[Server Init] Initializing node 5 in cluster 2
+[Node 5] Creating new Paxos server
+[Node 5] Creating new Paxos server
+[Node 5] Server created: 3 nodes, majority=2, can tolerate 1 failures
+[DB] Cluster 2 (Node 5) initialized with accounts 3001-6000 (3000 accounts)
+[DB] Database initialized for node 5 at db/node_5.db
+[Server Init] Node 5 fully initialized
+[Node 5] Starting as follower, will monitor leader when transactions arrive
+[Node 5] Starting gRPC server on localhost:9005
+[Node 5] Server ready on localhost:9005
+Node 5 running on localhost:9005
+[Node 5] Status changed: true -> true (active)
+[Node 5] FLUSHING SYSTEM STATE
+[DB] Cluster 2 (Node 5) initialized with accounts 3001-6000 (3000 accounts)
+[Node 5] System state flushed successfully
+[Node 5] Status changed: true -> true (active)
+[Node 5] Received ACCEPT from node 4 (leader) for seq 1
+[Node 5] Accepting ACCEPT message for seq 1
+[Node 5] Sending ACCEPTED for seq 1
+[Node 5] Starting request-based failure detection timer (timeout: 2s)
+[Node 5] Received COMMIT from node 4 for seq 1
+[Node 5] Executing with DB persistence: 3001 -> 3002, amount: 1
+[Node 5] Transaction executed and persisted successfully
+[Node 5] Transaction committed and executed: success (seq=1)
+[Node 5]  LEADER TIMEOUT DETECTED! (2.08s since last message)
+[Node 5] Initiating leader election
+[Node 5] Election already in progress, skipping
+[Node 5] Received balance request (querying database)
+[Node 5] Sending balance response with 3000 accounts from database
+[Node 5] FLUSHING SYSTEM STATE
+[DB] Cluster 2 (Node 5) initialized with accounts 3001-6000 (3000 accounts)
+[Node 5] Stopped existing timer during flush
+[Node 5] System state flushed successfully
+[Node 5] Status changed: true -> true (active)
+[Node 5] Received ACCEPT from node 4 (leader) for seq 1
+[Node 5] Accepting ACCEPT message for seq 1
+[Node 5] Sending ACCEPTED for seq 1
+[Node 5] Starting request-based failure detection timer (timeout: 2s)
+[Node 5] Stopping failure detection timer
+[Node 5] Received COMMIT from node 4 for seq 1
+[Node 5] Executing with DB persistence: 3001 -> 3002, amount: 1
+[Node 5] Transaction executed and persisted successfully
+[Node 5] Transaction committed and executed: success (seq=1)
+[Node 5] Starting request-based failure detection timer (timeout: 2s)
+[Node 5] Status changed: true -> false (inactive)
+[Node 5] Stopping failure detection timer
+[Node 5] Received balance request (querying database)
+[Node 5] Sending balance response with 3000 accounts from database
+[Node 5] FLUSHING SYSTEM STATE
+[DB] Cluster 2 (Node 5) initialized with accounts 3001-6000 (3000 accounts)
+[Node 5] System state flushed successfully
+[Node 5] Becoming active - will catch up asynchronously
+[Node 5] Status changed: false -> true (active)
+[Node 5] Starting async catch-up from leader
+[Node 5] Found leader at node 4, requesting committed log
+[Node 5] Received 0 committed entries from leader, currently at seq 0
+[Node 5] Catch-up complete: executed 0 missing transactions, now at seq 0
+[Node 5] Successfully caught up with leader
+[Node 5] Received balance request (querying database)
+[Node 5] Sending balance response with 3000 accounts from database
+[Node 5] FLUSHING SYSTEM STATE
+[DB] Cluster 2 (Node 5) initialized with accounts 3001-6000 (3000 accounts)
+[Node 5] System state flushed successfully
+[Node 5] Status changed: true -> true (active)
+[Node 5] Received ACCEPT from node 4 (leader) for seq 1
+[Node 5] Accepting ACCEPT message for seq 1
+[Node 5] Sending ACCEPTED for seq 1
+[Node 5] Starting request-based failure detection timer (timeout: 2s)
+[Node 5] Received COMMIT from node 4 for seq 1
+[Node 5] Executing with DB persistence: 3001 -> 3002, amount: 1
+[Node 5] Transaction executed and persisted successfully
+[Node 5] Transaction committed and executed: success (seq=1)
+[Node 5] Received ACCEPT from node 4 (leader) for seq 2
+[Node 5] Accepting ACCEPT message for seq 2
+[Node 5] Sending ACCEPTED for seq 2
+[Node 5] Received COMMIT from node 4 for seq 2
+[Node 5] Executing with DB persistence: 3004 -> 3005, amount: 1
+[Node 5] Transaction executed and persisted successfully
+[Node 5] Transaction committed and executed: success (seq=2)
+[Node 5] Received ACCEPT from node 4 (leader) for seq 3
+[Node 5] Accepting ACCEPT message for seq 3
+[Node 5] Sending ACCEPTED for seq 3
+[Node 5] Received COMMIT from node 4 for seq 3
+[Node 5] Executing with DB persistence: 3004 -> 3006, amount: 9
+[Node 5] Transaction executed and persisted successfully
+[Node 5] Transaction committed and executed: success (seq=3)
+[Node 5] Received ACCEPT from node 4 (leader) for seq 4
+[Node 5] Accepting ACCEPT message for seq 4
+[Node 5] Sending ACCEPTED for seq 4
+[Node 5] Received COMMIT from node 4 for seq 4
+[Node 5] Executing with DB persistence: 3001 -> 3003, amount: 10
+[Node 5] Transaction failed: insufficient balance (has 9, needs 10)
+[Node 5] Transaction committed and executed: failed (seq=4)
+[Node 5] Received balance request (querying database)
+[Node 5] Sending balance response with 3000 accounts from database
+[Node 5]  LEADER TIMEOUT DETECTED! (2.09s since last message)
+[Node 5] Initiating leader election
+[Node 5] Election already in progress, skipping
+[Node 5] FLUSHING SYSTEM STATE
+[DB] Cluster 2 (Node 5) initialized with accounts 3001-6000 (3000 accounts)
+[Node 5] Stopped existing timer during flush
+[Node 5] System state flushed successfully
+[Node 5] Status changed: true -> true (active)
+[Node 5] Received ACCEPT from node 4 (leader) for seq 1
+[Node 5] Accepting ACCEPT message for seq 1
+[Node 5] Sending ACCEPTED for seq 1
+[Node 5] Starting request-based failure detection timer (timeout: 2s)
+[Node 5] Stopping failure detection timer
+[Node 5] Received ACCEPT from node 4 (leader) for seq 1
+[Node 5] Accepting ACCEPT message for seq 1
+[Node 5] Sending ACCEPTED for seq 1
+[Node 5] Starting request-based failure detection timer (timeout: 2s)
+[Node 5] Received ACCEPT from node 4 (leader) for seq 2
+[Node 5] Accepting ACCEPT message for seq 2
+[Node 5] Sending ACCEPTED for seq 2
+[Node 5] Received ACCEPT from node 4 (leader) for seq 2
+[Node 5] Accepting ACCEPT message for seq 2
+[Node 5] Sending ACCEPTED for seq 2
+[Node 5]  LEADER TIMEOUT DETECTED! (2.04s since last message)
+[Node 5] Initiating leader election
+[Node 5] Election already in progress, skipping
+[Node 5] Received balance request (querying database)
+[Node 5] Sending balance response with 3000 accounts from database
+
+Starting Paxos Node 6 in Cluster 2
+[Server Init] Initializing node 6 in cluster 2
+[Node 6] Creating new Paxos server
+[Node 6] Creating new Paxos server
+[Node 6] Server created: 3 nodes, majority=2, can tolerate 1 failures
+[DB] Cluster 2 (Node 6) initialized with accounts 3001-6000 (3000 accounts)
+[DB] Database initialized for node 6 at db/node_6.db
+[Server Init] Node 6 fully initialized
+[Node 6] Starting as follower, will monitor leader when transactions arrive
+[Node 6] Starting gRPC server on localhost:9006
+[Node 6] Server ready on localhost:9006
+Node 6 running on localhost:9006
+[Node 6] Status changed: true -> true (active)
+[Node 6] FLUSHING SYSTEM STATE
+[DB] Cluster 2 (Node 6) initialized with accounts 3001-6000 (3000 accounts)
+[Node 6] System state flushed successfully
+[Node 6] Status changed: true -> true (active)
+[Node 6] Received ACCEPT from node 4 (leader) for seq 1
+[Node 6] Accepting ACCEPT message for seq 1
+[Node 6] Sending ACCEPTED for seq 1
+[Node 6] Starting request-based failure detection timer (timeout: 2s)
+[Node 6] Received COMMIT from node 4 for seq 1
+[Node 6] Executing with DB persistence: 3001 -> 3002, amount: 1
+[Node 6] Transaction executed and persisted successfully
+[Node 6] Transaction committed and executed: success (seq=1)
+[Node 6]  LEADER TIMEOUT DETECTED! (2.08s since last message)
+[Node 6] Initiating leader election
+[Node 6] Election already in progress, skipping
+[Node 6] Received balance request (querying database)
+[Node 6] Sending balance response with 3000 accounts from database
+[Node 6] FLUSHING SYSTEM STATE
+[DB] Cluster 2 (Node 6) initialized with accounts 3001-6000 (3000 accounts)
+[Node 6] Stopped existing timer during flush
+[Node 6] System state flushed successfully
+[Node 6] Status changed: true -> false (inactive)
+[Node 6] Received balance request (querying database)
+[Node 6] Sending balance response with 3000 accounts from database
+[Node 6] FLUSHING SYSTEM STATE
+[DB] Cluster 2 (Node 6) initialized with accounts 3001-6000 (3000 accounts)
+[Node 6] System state flushed successfully
+[Node 6] Becoming active - will catch up asynchronously
+[Node 6] Status changed: false -> true (active)
+[Node 6] Starting async catch-up from leader
+[Node 6] Found leader at node 4, requesting committed log
+[Node 6] Received 0 committed entries from leader, currently at seq 0
+[Node 6] Catch-up complete: executed 0 missing transactions, now at seq 0
+[Node 6] Successfully caught up with leader
+[Node 6] Received balance request (querying database)
+[Node 6] Sending balance response with 3000 accounts from database
+[Node 6] FLUSHING SYSTEM STATE
+[DB] Cluster 2 (Node 6) initialized with accounts 3001-6000 (3000 accounts)
+[Node 6] System state flushed successfully
+[Node 6] Status changed: true -> true (active)
+[Node 6] Received ACCEPT from node 4 (leader) for seq 1
+[Node 6] Accepting ACCEPT message for seq 1
+[Node 6] Sending ACCEPTED for seq 1
+[Node 6] Starting request-based failure detection timer (timeout: 2s)
+[Node 6] Stopping failure detection timer
+[Node 6] Received COMMIT from node 4 for seq 1
+[Node 6] Executing with DB persistence: 3001 -> 3002, amount: 1
+[Node 6] Transaction executed and persisted successfully
+[Node 6] Transaction committed and executed: success (seq=1)
+[Node 6] Starting request-based failure detection timer (timeout: 2s)
+[Node 6] Received ACCEPT from node 4 (leader) for seq 2
+[Node 6] Accepting ACCEPT message for seq 2
+[Node 6] Sending ACCEPTED for seq 2
+[Node 6] Received COMMIT from node 4 for seq 2
+[Node 6] Executing with DB persistence: 3004 -> 3005, amount: 1
+[Node 6] Transaction executed and persisted successfully
+[Node 6] Transaction committed and executed: success (seq=2)
+[Node 6] Received ACCEPT from node 4 (leader) for seq 3
+[Node 6] Accepting ACCEPT message for seq 3
+[Node 6] Sending ACCEPTED for seq 3
+[Node 6] Received COMMIT from node 4 for seq 3
+[Node 6] Executing with DB persistence: 3004 -> 3006, amount: 9
+[Node 6] Transaction executed and persisted successfully
+[Node 6] Transaction committed and executed: success (seq=3)
+[Node 6] Received ACCEPT from node 4 (leader) for seq 4
+[Node 6] Accepting ACCEPT message for seq 4
+[Node 6] Sending ACCEPTED for seq 4
+[Node 6] Received COMMIT from node 4 for seq 4
+[Node 6] Executing with DB persistence: 3001 -> 3003, amount: 10
+[Node 6] Transaction failed: insufficient balance (has 9, needs 10)
+[Node 6] Transaction committed and executed: failed (seq=4)
+[Node 6]  LEADER TIMEOUT DETECTED! (2.02s since last message)
+[Node 6] Initiating leader election
+[Node 6] Election already in progress, skipping
+[Node 6] Received balance request (querying database)
+[Node 6] Sending balance response with 3000 accounts from database
+[Node 6] FLUSHING SYSTEM STATE
+[DB] Cluster 2 (Node 6) initialized with accounts 3001-6000 (3000 accounts)
+[Node 6] Stopped existing timer during flush
+[Node 6] System state flushed successfully
+[Node 6] Status changed: true -> false (inactive)
+[Node 6] Received balance request (querying database)
+[Node 6] Sending balance response with 3000 accounts from database
+
+Starting Paxos Node 7 in Cluster 3
+[Server Init] Initializing node 7 in cluster 3
+[Node 7] Creating new Paxos server
+[Node 7] Creating new Paxos server
+[Node 7] Server created: 3 nodes, majority=2, can tolerate 1 failures
+[DB] Cluster 3 (Node 7) initialized with accounts 6001-9000 (3000 accounts)
+[DB] Database initialized for node 7 at db/node_7.db
+[Server Init] Node 7 fully initialized
+[Node 7] Setting leader status to: true
+[Node 7] New leader with ballot (1,7)
+[Node 7] Set as initial leader of cluster 3
+[Node 7] Starting gRPC server on localhost:9007
+[Node 7] Server ready on localhost:9007
+Node 7 running on localhost:9007
+[Node 7] Status changed: true -> true (active)
+[Node 7] FLUSHING SYSTEM STATE
+[DB] Cluster 3 (Node 7) initialized with accounts 6001-9000 (3000 accounts)
+[Node 7] System state flushed successfully
+[Node 7] Status changed: true -> true (active)
+[Node 7] Acquiring locks on sender=6001 and receiver=6002
+[Node 7] Successfully acquired locks on both accounts
+[Node 7] Processing as leader - Starting Paxos protocol
+[Node 7] Phase 1: Broadcasting ACCEPT message for seq 1
+[Node 7] Broadcasting ACCEPT to all nodes for seq 1 (phase: )
+[Node 7] Received ACCEPT from node 7 (leader) for seq 1
+[Node 7] Accepting ACCEPT message for seq 1
+[Node 7] Sending ACCEPTED for seq 1
+[Node 7] Self-accepted for seq 1
+[Node 7] Node 8 accepted for seq 1
+[Node 7] Node 9 accepted for seq 1
+[Node 7] Received majority (2) ACCEPTED responses for seq 1
+[Node 7] Executing with DB persistence: 6001 -> 6002, amount: 1
+[Node 7] Transaction executed and persisted successfully
+[Node 7] Leader executed transaction: success (seq=1)
+[Node 7] Phase 2: Broadcasting COMMIT message for seq 1
+[Node 7] Broadcasting COMMIT to all nodes for seq 1
+[Node 7] Transaction completed successfully
+[Node 7] Released locks on sender=6001 and receiver=6002 (err=<nil>)
+[Node 7] Received COMMIT from node 7 for seq 1
+[Node 7] Transaction seq 1 already executed (client 6001, timestamp 1765387907697), skipping re-execution
+[Node 7] Self-committed for seq 1
+[Node 7] Node 9 committed for seq 1
+[Node 7] Node 8 committed for seq 1
+[Node 7] Received balance request (querying database)
+[Node 7] Sending balance response with 3000 accounts from database
+[Node 7] FLUSHING SYSTEM STATE
+[DB] Cluster 3 (Node 7) initialized with accounts 6001-9000 (3000 accounts)
+[Node 7] System state flushed successfully
+[Node 7] Status changed: true -> true (active)
+[Node 7] Received balance request (querying database)
+[Node 7] Sending balance response with 3000 accounts from database
+[Node 7] FLUSHING SYSTEM STATE
+[DB] Cluster 3 (Node 7) initialized with accounts 6001-9000 (3000 accounts)
+[Node 7] System state flushed successfully
+[Node 7] Status changed: true -> true (active)
+[Node 7] Received committed log request, sending 0 entries
+[Node 7] Received committed log request, sending 0 entries
+[Node 7] Acquiring locks on sender=6001 and receiver=6002
+[Node 7] Successfully acquired locks on both accounts
+[Node 7] Processing as leader - Starting Paxos protocol
+[Node 7] Phase 1: Broadcasting ACCEPT message for seq 1
+[Node 7] Broadcasting ACCEPT to all nodes for seq 1 (phase: )
+[Node 7] Received ACCEPT from node 7 (leader) for seq 1
+[Node 7] Accepting ACCEPT message for seq 1
+[Node 7] Sending ACCEPTED for seq 1
+[Node 7] Self-accepted for seq 1
+[Node 7] Node 9 accepted for seq 1
+[Node 7] Node 8 accepted for seq 1
+[Node 7] Received majority (2) ACCEPTED responses for seq 1
+[Node 7] Executing with DB persistence: 6001 -> 6002, amount: 1
+[Node 7] Transaction executed and persisted successfully
+[Node 7] Leader executed transaction: success (seq=1)
+[Node 7] Phase 2: Broadcasting COMMIT message for seq 1
+[Node 7] Broadcasting COMMIT to all nodes for seq 1
+[Node 7] Transaction completed successfully
+[Node 7] Released locks on sender=6001 and receiver=6002 (err=<nil>)
+[Node 7] Received COMMIT from node 7 for seq 1
+[Node 7] Transaction seq 1 already executed (client 6001, timestamp 1765387935909), skipping re-execution
+[Node 7] Self-committed for seq 1
+[Node 7] Acquiring locks on sender=6003 and receiver=6004
+[Node 7] Successfully acquired locks on both accounts
+[Node 7] Processing as leader - Starting Paxos protocol
+[Node 7] Phase 1: Broadcasting ACCEPT message for seq 2
+[Node 7] Broadcasting ACCEPT to all nodes for seq 2 (phase: )
+[Node 7] Received ACCEPT from node 7 (leader) for seq 2
+[Node 7] Accepting ACCEPT message for seq 2
+[Node 7] Sending ACCEPTED for seq 2
+[Node 7] Self-accepted for seq 2
+[Node 7] Node 9 committed for seq 1
+[Node 7] Node 9 accepted for seq 2
+[Node 7] Received majority (2) ACCEPTED responses for seq 2
+[Node 7] Executing with DB persistence: 6003 -> 6004, amount: 1
+[Node 7] Node 8 committed for seq 1
+[Node 7] Node 8 accepted for seq 2
+[Node 7] Transaction executed and persisted successfully
+[Node 7] Leader executed transaction: success (seq=2)
+[Node 7] Phase 2: Broadcasting COMMIT message for seq 2
+[Node 7] Broadcasting COMMIT to all nodes for seq 2
+[Node 7] Transaction completed successfully
+[Node 7] Released locks on sender=6003 and receiver=6004 (err=<nil>)
+[Node 7] Received COMMIT from node 7 for seq 2
+[Node 7] Transaction seq 2 already executed (client 6003, timestamp 1765387936385), skipping re-execution
+[Node 7] Self-committed for seq 2
+[Node 7] Node 9 committed for seq 2
+[Node 7] Node 8 committed for seq 2
+[Node 7] Acquiring locks on sender=6005 and receiver=6006
+[Node 7] Successfully acquired locks on both accounts
+[Node 7] Processing as leader - Starting Paxos protocol
+[Node 7] Phase 1: Broadcasting ACCEPT message for seq 3
+[Node 7] Broadcasting ACCEPT to all nodes for seq 3 (phase: )
+[Node 7] Received ACCEPT from node 7 (leader) for seq 3
+[Node 7] Accepting ACCEPT message for seq 3
+[Node 7] Sending ACCEPTED for seq 3
+[Node 7] Self-accepted for seq 3
+[Node 7] Node 8 accepted for seq 3
+[Node 7] Received majority (2) ACCEPTED responses for seq 3
+[Node 7] Executing with DB persistence: 6005 -> 6006, amount: 1
+[Node 7] Transaction executed and persisted successfully
+[Node 7] Leader executed transaction: success (seq=3)
+[Node 7] Phase 2: Broadcasting COMMIT message for seq 3
+[Node 7] Broadcasting COMMIT to all nodes for seq 3
+[Node 7] Transaction completed successfully
+[Node 7] Released locks on sender=6005 and receiver=6006 (err=<nil>)
+[Node 7] Received COMMIT from node 7 for seq 3
+[Node 7] Transaction seq 3 already executed (client 6005, timestamp 1765387937567), skipping re-execution
+[Node 7] Self-committed for seq 3
+[Node 7] Node 9 committed for seq 3
+[Node 7] Received committed log request, sending 3 entries
+[Node 7] Received committed log request, sending 3 entries
+[Node 7] Node 8 committed for seq 3
+[Node 7] Acquiring locks on sender=6007 and receiver=6008
+[Node 7] Successfully acquired locks on both accounts
+[Node 7] Processing as leader - Starting Paxos protocol
+[Node 7] Phase 1: Broadcasting ACCEPT message for seq 4
+[Node 7] Broadcasting ACCEPT to all nodes for seq 4 (phase: )
+[Node 7] Received ACCEPT from node 7 (leader) for seq 4
+[Node 7] Accepting ACCEPT message for seq 4
+[Node 7] Sending ACCEPTED for seq 4
+[Node 7] Self-accepted for seq 4
+[Node 7] Node 9 accepted for seq 4
+[Node 7] Node 8 accepted for seq 4
+[Node 7] Received majority (2) ACCEPTED responses for seq 4
+[Node 7] Executing with DB persistence: 6007 -> 6008, amount: 1
+[Node 7] Transaction executed and persisted successfully
+[Node 7] Leader executed transaction: success (seq=4)
+[Node 7] Phase 2: Broadcasting COMMIT message for seq 4
+[Node 7] Broadcasting COMMIT to all nodes for seq 4
+[Node 7] Transaction completed successfully
+[Node 7] Released locks on sender=6007 and receiver=6008 (err=<nil>)
+[Node 7] Received COMMIT from node 7 for seq 4
+[Node 7] Transaction seq 4 already executed (client 6007, timestamp 1765387938551), skipping re-execution
+[Node 7] Self-committed for seq 4
+[Node 7] Acquiring locks on sender=6009 and receiver=6010
+[Node 7] Successfully acquired locks on both accounts
+[Node 7] Processing as leader - Starting Paxos protocol
+[Node 7] Phase 1: Broadcasting ACCEPT message for seq 5
+[Node 7] Broadcasting ACCEPT to all nodes for seq 5 (phase: )
+[Node 7] Received ACCEPT from node 7 (leader) for seq 5
+[Node 7] Accepting ACCEPT message for seq 5
+[Node 7] Sending ACCEPTED for seq 5
+[Node 7] Self-accepted for seq 5
+[Node 7] Node 8 committed for seq 4
+[Node 7] Node 8 accepted for seq 5
+[Node 7] Received majority (2) ACCEPTED responses for seq 5
+[Node 7] Executing with DB persistence: 6009 -> 6010, amount: 1
+[Node 7] Node 9 committed for seq 4
+[Node 7] Node 9 accepted for seq 5
+[Node 7] Transaction executed and persisted successfully
+[Node 7] Leader executed transaction: success (seq=5)
+[Node 7] Phase 2: Broadcasting COMMIT message for seq 5
+[Node 7] Broadcasting COMMIT to all nodes for seq 5
+[Node 7] Transaction completed successfully
+[Node 7] Released locks on sender=6009 and receiver=6010 (err=<nil>)
+[Node 7] Received COMMIT from node 7 for seq 5
+[Node 7] Transaction seq 5 already executed (client 6009, timestamp 1765387939002), skipping re-execution
+[Node 7] Self-committed for seq 5
+[Node 7] Leader going inactive, stepping down from leader role
+[Node 7] Status changed: true -> false (inactive)
+[Node 7] Node 8 committed for seq 5
+[Node 7] Node 9 committed for seq 5
+[Node 7] Leader query: Current leader is node 7
+[Node 7] Received NEW-VIEW from node 8 with ballot (1,8) containing 5 entries
+[Node 7] Leader query: Current leader is node 7
+[Node 7] Received NEW-VIEW from node 9 with ballot (1,9) containing 5 entries
+[Node 7] Leader query: Current leader is node 7
+[Node 7] Received balance request (querying database)
+[Node 7] Sending balance response with 3000 accounts from database
+[Node 7] Received balance request (querying database)
+[Node 7] Sending balance response with 3000 accounts from database
+[Node 7] Received balance request (querying database)
+[Node 7] Sending balance response with 3000 accounts from database
+[Node 7] Received balance request (querying database)
+[Node 7] Sending balance response with 3000 accounts from database
+[Node 7] FLUSHING SYSTEM STATE
+[DB] Cluster 3 (Node 7) initialized with accounts 6001-9000 (3000 accounts)
+[Node 7] System state flushed successfully
+[Node 7] Becoming active - will catch up asynchronously
+[Node 7] Status changed: false -> true (active)
+[Node 7] Starting async catch-up from leader
+[Node 7] Warning: Failed to catch up from leader: no leader found for catch-up
+[Node 7] Received balance request (querying database)
+[Node 7] Sending balance response with 3000 accounts from database
+[Node 7] FLUSHING SYSTEM STATE
+[DB] Cluster 3 (Node 7) initialized with accounts 6001-9000 (3000 accounts)
+[Node 7] System state flushed successfully
+[Node 7] Status changed: true -> true (active)
+[Node 7] Leader query: Current leader is node 7
+[Node 7] [2PC Participant] Received PREPARE for txID=2PC-1765387999-580487900, receiver=6001, amount=1
+[Node 7] [2PC Participant] Running Paxos-P for seq 1 (txID: 2PC-1765387999-580487900)
+[Node 7] Broadcasting ACCEPT to all nodes for seq 1 (phase: P)
+[Node 7] Received ACCEPT from node 7 (leader) for seq 1
+[Node 7] Accepting ACCEPT message for seq 1
+[Node 7] Sending ACCEPTED for seq 1
+[Node 7] Self-accepted for seq 1
+[Node 7] Node 8 accepted for seq 1
+[Node 7] [2PC Participant] PREPARE phase completed: updated receiver 6001 balance (10 -> 11)
+[Node 7] Leader query: Current leader is node 7
+[Node 7] [2PC Participant] Received COMMIT for txID=2PC-1765387999-580487900, receiver=6001
+[Node 7] [2PC Participant] Running Paxos-C for seq 1 (txID: 2PC-1765387999-580487900)
+[Node 7] Broadcasting ACCEPT to all nodes for seq 1 (phase: C)
+[Node 7] Received ACCEPT from node 7 (leader) for seq 1
+[Node 7] Accepting ACCEPT message for seq 1
+[Node 7] Sending ACCEPTED for seq 1
+[Node 7] Self-accepted for seq 1
+[Node 7] Node 8 accepted for seq 1
+[Node 7] [2PC Participant] Transaction 2PC-1765387999-580487900 COMMITTED
+[Node 7] Note: Receiver 1002 belongs to cluster 1 (cross-shard transaction)
+[Node 7] Processing 2PC: 6002 (C3) -> 1002 (C1)
+[2PC Coordinator] Running Paxos-P for seq 2 (txID: 2PC-1765388000-83737900)
+[Node 7] Broadcasting ACCEPT to all nodes for seq 2 (phase: P)
+[Node 7] Received ACCEPT from node 7 (leader) for seq 2
+[Node 7] Accepting ACCEPT message for seq 2
+[Node 7] Sending ACCEPTED for seq 2
+[Node 7] Self-accepted for seq 2
+[Node 7] Node 8 accepted for seq 2
+[2PC Coordinator] PREPARE phase completed: updated sender 6002 balance (10 -> 9)
+[2PC] Found participant cluster 1 leader: node 1
+[2PC Coordinator] Sending PREPARE to participant cluster 1 leader (node 1 at localhost:9001)
+[2PC Coordinator] Received PREPARED from participant
+[2PC Coordinator] Running Paxos-C for seq 2 (txID: 2PC-1765388000-83737900)
+[Node 7] Broadcasting ACCEPT to all nodes for seq 2 (phase: C)
+[Node 7] Received ACCEPT from node 7 (leader) for seq 2
+[Node 7] Accepting ACCEPT message for seq 2
+[Node 7] Sending ACCEPTED for seq 2
+[Node 7] Self-accepted for seq 2
+[Node 7] Node 8 accepted for seq 2
+[2PC] Found participant cluster 1 leader: node 1
+[2PC Coordinator] Sending COMMIT to participant cluster 1 leader (node 1 at localhost:9001)
+[2PC Coordinator] Transaction 2PC-1765388000-83737900 COMMITTED successfully
+[Node 7] Received balance request (querying database)
+[Node 7] Sending balance response with 3000 accounts from database
+[Node 7] Received balance request (querying database)
+[Node 7] Sending balance response with 3000 accounts from database
+
+Starting Paxos Node 8 in Cluster 3
+[Server Init] Initializing node 8 in cluster 3
+[Node 8] Creating new Paxos server
+[Node 8] Creating new Paxos server
+[Node 8] Server created: 3 nodes, majority=2, can tolerate 1 failures
+[DB] Cluster 3 (Node 8) initialized with accounts 6001-9000 (3000 accounts)
+[DB] Database initialized for node 8 at db/node_8.db
+[Server Init] Node 8 fully initialized
+[Node 8] Starting as follower, will monitor leader when transactions arrive
+[Node 8] Starting gRPC server on localhost:9008
+[Node 8] Server ready on localhost:9008
+Node 8 running on localhost:9008
+[Node 8] Status changed: true -> true (active)
+[Node 8] FLUSHING SYSTEM STATE
+[DB] Cluster 3 (Node 8) initialized with accounts 6001-9000 (3000 accounts)
+[Node 8] System state flushed successfully
+[Node 8] Status changed: true -> true (active)
+[Node 8] Received ACCEPT from node 7 (leader) for seq 1
+[Node 8] Accepting ACCEPT message for seq 1
+[Node 8] Sending ACCEPTED for seq 1
+[Node 8] Starting request-based failure detection timer (timeout: 2s)
+[Node 8] Received COMMIT from node 7 for seq 1
+[Node 8] Executing with DB persistence: 6001 -> 6002, amount: 1
+[Node 8] Transaction executed and persisted successfully
+[Node 8] Transaction committed and executed: success (seq=1)
+[Node 8]  LEADER TIMEOUT DETECTED! (2.01s since last message)
+[Node 8] Initiating leader election
+[Node 8] Election already in progress, skipping
+[Node 8] Received balance request (querying database)
+[Node 8] Sending balance response with 3000 accounts from database
+[Node 8] FLUSHING SYSTEM STATE
+[DB] Cluster 3 (Node 8) initialized with accounts 6001-9000 (3000 accounts)
+[Node 8] Stopped existing timer during flush
+[Node 8] System state flushed successfully
+[Node 8] Status changed: true -> true (active)
+[Node 8] Received balance request (querying database)
+[Node 8] Sending balance response with 3000 accounts from database
+[Node 8] FLUSHING SYSTEM STATE
+[DB] Cluster 3 (Node 8) initialized with accounts 6001-9000 (3000 accounts)
+[Node 8] System state flushed successfully
+[Node 8] Status changed: true -> true (active)
+[Node 8] Starting request-based failure detection timer (timeout: 2s)
+[Node 8] Stopping failure detection timer
+[Node 8] Received ACCEPT from node 7 (leader) for seq 1
+[Node 8] Accepting ACCEPT message for seq 1
+[Node 8] Sending ACCEPTED for seq 1
+[Node 8] Received COMMIT from node 7 for seq 1
+[Node 8] Executing with DB persistence: 6001 -> 6002, amount: 1
+[Node 8] Transaction executed and persisted successfully
+[Node 8] Transaction committed and executed: success (seq=1)
+[Node 8] Starting request-based failure detection timer (timeout: 2s)
+[Node 8] Received ACCEPT from node 7 (leader) for seq 2
+[Node 8] Accepting ACCEPT message for seq 2
+[Node 8] Sending ACCEPTED for seq 2
+[Node 8] Received COMMIT from node 7 for seq 2
+[Node 8] Executing with DB persistence: 6003 -> 6004, amount: 1
+[Node 8] Transaction executed and persisted successfully
+[Node 8] Transaction committed and executed: success (seq=2)
+[Node 8] Received ACCEPT from node 7 (leader) for seq 3
+[Node 8] Accepting ACCEPT message for seq 3
+[Node 8] Sending ACCEPTED for seq 3
+[Node 8] Received COMMIT from node 7 for seq 3
+[Node 8] Executing with DB persistence: 6005 -> 6006, amount: 1
+[Node 8] Transaction executed and persisted successfully
+[Node 8] Transaction committed and executed: success (seq=3)
+[Node 8] Received ACCEPT from node 7 (leader) for seq 4
+[Node 8] Accepting ACCEPT message for seq 4
+[Node 8] Sending ACCEPTED for seq 4
+[Node 8] Received COMMIT from node 7 for seq 4
+[Node 8] Executing with DB persistence: 6007 -> 6008, amount: 1
+[Node 8] Transaction executed and persisted successfully
+[Node 8] Transaction committed and executed: success (seq=4)
+[Node 8] Received ACCEPT from node 7 (leader) for seq 5
+[Node 8] Accepting ACCEPT message for seq 5
+[Node 8] Sending ACCEPTED for seq 5
+[Node 8] Received COMMIT from node 7 for seq 5
+[Node 8] Executing with DB persistence: 6009 -> 6010, amount: 1
+[Node 8] Transaction executed and persisted successfully
+[Node 8] Transaction committed and executed: success (seq=5)
+[Node 8] Not leader, relaying request to leader node 7 at localhost:9007
+[Node 8] Relaying request to leader node 7
+[Node 8] Leader relay failed: rpc error: code = Unknown desc = node is inactive
+[Node 8] Starting election with ballot (1,8)
+[Node 8] Received PREPARE from node 8, ballot (1,8)
+[Node 8] Accepting PREPARE, updating promised ballot
+[Node 8] Sending ACK with 5 log entries
+[Node 8] Received PROMISE from node 8 (1/3)
+[Node 8] Received PROMISE from node 9 (2/3)
+[Node 8] Election successful! Got 2 promises (majority: 2)
+[Node 8] 👑 Became the NEW LEADER with ballot (1,8)
+[Node 8] Aggregated AcceptLog: 5 unique sequences (max seq: 5)
+[Node 8] NEW-VIEW seq 1: existing transaction
+[Node 8] NEW-VIEW seq 2: existing transaction
+[Node 8] NEW-VIEW seq 3: existing transaction
+[Node 8] NEW-VIEW seq 4: existing transaction
+[Node 8] NEW-VIEW seq 5: existing transaction
+[Node 8] Broadcasting NEW-VIEW with 5 entries
+[Node 8] Processing NEW-VIEW entry seq 1
+[Node 8] Broadcasting ACCEPT to all nodes for seq 1 (phase: )
+[Node 8] Received NEW-VIEW from node 8 with ballot (1,8) containing 5 entries
+[Node 8] Processed NEW-VIEW, new leader is node 8. Following normal protocol for 5 entries.
+[Node 8] Received ACCEPT from node 8 (leader) for seq 1
+[Node 8] Accepting ACCEPT message for seq 1
+[Node 8] Sending ACCEPTED for seq 1
+[Node 8] Self-accepted for seq 1
+[Node 8] Stopping failure detection timer
+[Node 8] Received PREPARE from node 9, ballot (1,9)
+[Node 8] Accepting PREPARE, updating promised ballot
+[Node 8] Stepping down as leader due to higher ballot PREPARE
+[Node 8] Sending ACK with 6 log entries
+[Node 8] Stepped down from leader, waiting 957ms before monitoring
+[Node 8] WARNING: Failed to get majority for seq 1 (got 1, need 2)
+[Node 8] Received ACCEPT from node 9 (leader) for seq 1
+[Node 8] Accepting ACCEPT message for seq 1
+[Node 8] Sending ACCEPTED for seq 1
+[Node 8] Received NEW-VIEW from node 9 with ballot (1,9) containing 5 entries
+[Node 8] Processed NEW-VIEW, new leader is node 9. Following normal protocol for 5 entries.
+[Node 8] Starting request-based failure detection timer (timeout: 2s)
+[Node 8] Received COMMIT from node 9 for seq 1
+[Node 8] Transaction seq 1 already executed (client 6001, timestamp 1765387935909), skipping re-execution
+[Node 8] Not leader, relaying request to leader node 9 at localhost:9009
+[Node 8] Relaying request to leader node 9
+[Node 8] Received ACCEPT from node 9 (leader) for seq 6
+[Node 8] Accepting ACCEPT message for seq 6
+[Node 8] Sending ACCEPTED for seq 6
+[Node 8] Processing NEW-VIEW entry seq 2
+[Node 8] Broadcasting ACCEPT to all nodes for seq 2 (phase: )
+[Node 8] Received ACCEPT from node 8 (leader) for seq 2
+[Node 8] Rejecting ACCEPT, ballot too low
+[Node 8] Self-accept failed: ballot number too low
+[Node 8] Received ACCEPT from node 9 (leader) for seq 2
+[Node 8] Accepting ACCEPT message for seq 2
+[Node 8] Sending ACCEPTED for seq 2
+[Node 8] Not leader, relaying request to leader node 9 at localhost:9009
+[Node 8] Relaying request to leader node 9
+[Node 8] WARNING: Failed to get majority for seq 2 (got 0, need 2)
+[Node 8] Successfully relayed request to leader, got reply
+[Node 8] Received COMMIT from node 9 for seq 6
+[Node 8] Executing with DB persistence: 6013 -> 6014, amount: 1
+[Node 8] Processing NEW-VIEW entry seq 3
+[Node 8] Broadcasting ACCEPT to all nodes for seq 3 (phase: )
+[Node 8] Transaction executed and persisted successfully
+[Node 8] Transaction committed and executed: success (seq=6)
+[Node 8] Received ACCEPT from node 9 (leader) for seq 7
+[Node 8] Accepting ACCEPT message for seq 7
+[Node 8] Sending ACCEPTED for seq 7
+[Node 8] Received COMMIT from node 9 for seq 2
+[Node 8] Received ACCEPT from node 8 (leader) for seq 3
+[Node 8] Received ACCEPT from node 9 (leader) for seq 3
+[Node 8] Transaction seq 2 already executed (client 6003, timestamp 1765387936385), skipping re-execution
+[Node 8] Rejecting ACCEPT, ballot too low
+[Node 8] Self-accept failed: ballot number too low
+[Node 8] Accepting ACCEPT message for seq 3
+[Node 8] Sending ACCEPTED for seq 3
+[Node 8] WARNING: Failed to get majority for seq 3 (got 0, need 2)
+[Node 8] Processing NEW-VIEW entry seq 4
+[Node 8] Broadcasting ACCEPT to all nodes for seq 4 (phase: )
+[Node 8] Received ACCEPT from node 8 (leader) for seq 4
+[Node 8] Rejecting ACCEPT, ballot too low
+[Node 8] Self-accept failed: ballot number too low
+[Node 8] Successfully relayed request to leader, got reply
+[Node 8] Received COMMIT from node 9 for seq 7
+[Node 8] Executing with DB persistence: 6011 -> 6012, amount: 1
+[Node 8] Transaction executed and persisted successfully
+[Node 8] Transaction committed and executed: success (seq=7)
+[Node 8] WARNING: Failed to get majority for seq 4 (got 0, need 2)
+[Node 8] Received COMMIT from node 9 for seq 3
+[Node 8] Transaction seq 3 already executed (client 6005, timestamp 1765387937567), skipping re-execution
+[Node 8] Processing NEW-VIEW entry seq 5
+[Node 8] Broadcasting ACCEPT to all nodes for seq 5 (phase: )
+[Node 8] Received ACCEPT from node 8 (leader) for seq 5
+[Node 8] Rejecting ACCEPT, ballot too low
+[Node 8] Self-accept failed: ballot number too low
+[Node 8] Received ACCEPT from node 9 (leader) for seq 4
+[Node 8] Accepting ACCEPT message for seq 4
+[Node 8] Sending ACCEPTED for seq 4
+[Node 8] WARNING: Failed to get majority for seq 5 (got 0, need 2)
+[Node 8] Received COMMIT from node 9 for seq 4
+[Node 8] Transaction seq 4 already executed (client 6007, timestamp 1765387938551), skipping re-execution
+[Node 8] NEW-VIEW processing complete, ready for new transactions
+[Node 8] Received ACCEPT from node 9 (leader) for seq 5
+[Node 8] Accepting ACCEPT message for seq 5
+[Node 8] Sending ACCEPTED for seq 5
+[Node 8] Received COMMIT from node 9 for seq 5
+[Node 8] Transaction seq 5 already executed (client 6009, timestamp 1765387939002), skipping re-execution
+[Node 8]  LEADER TIMEOUT DETECTED! (2.01s since last message)
+[Node 8] Initiating leader election
+[Node 8] Election already in progress, skipping
+[Node 8] Received balance request (querying database)
+[Node 8] Sending balance response with 3000 accounts from database
+[Node 8] Received balance request (querying database)
+[Node 8] Sending balance response with 3000 accounts from database
+[Node 8] FLUSHING SYSTEM STATE
+[DB] Cluster 3 (Node 8) initialized with accounts 6001-9000 (3000 accounts)
+[Node 8] Stopped existing timer during flush
+[Node 8] System state flushed successfully
+[Node 8] Status changed: true -> true (active)
+[Node 8] Received balance request (querying database)
+[Node 8] Sending balance response with 3000 accounts from database
+[Node 8] FLUSHING SYSTEM STATE
+[DB] Cluster 3 (Node 8) initialized with accounts 6001-9000 (3000 accounts)
+[Node 8] System state flushed successfully
+[Node 8] Status changed: true -> true (active)
+[Node 8] Received ACCEPT from node 7 (leader) for seq 1
+[Node 8] Accepting ACCEPT message for seq 1
+[Node 8] Sending ACCEPTED for seq 1
+[Node 8] Starting request-based failure detection timer (timeout: 2s)
+[Node 8] Stopping failure detection timer
+[Node 8] Received ACCEPT from node 7 (leader) for seq 1
+[Node 8] Accepting ACCEPT message for seq 1
+[Node 8] Sending ACCEPTED for seq 1
+[Node 8] Starting request-based failure detection timer (timeout: 2s)
+[Node 8] Received ACCEPT from node 7 (leader) for seq 2
+[Node 8] Accepting ACCEPT message for seq 2
+[Node 8] Sending ACCEPTED for seq 2
+[Node 8] Received ACCEPT from node 7 (leader) for seq 2
+[Node 8] Accepting ACCEPT message for seq 2
+[Node 8] Sending ACCEPTED for seq 2
+[Node 8]  LEADER TIMEOUT DETECTED! (2.01s since last message)
+[Node 8] Initiating leader election
+[Node 8] Election already in progress, skipping
+[Node 8] Received balance request (querying database)
+[Node 8] Sending balance response with 3000 accounts from database
+
+Starting Paxos Node 9 in Cluster 3
+[Server Init] Initializing node 9 in cluster 3
+[Node 9] Creating new Paxos server
+[Node 9] Creating new Paxos server
+[Node 9] Server created: 3 nodes, majority=2, can tolerate 1 failures
+[DB] Cluster 3 (Node 9) initialized with accounts 6001-9000 (3000 accounts)
+[DB] Database initialized for node 9 at db/node_9.db
+[Server Init] Node 9 fully initialized
+[Node 9] Starting as follower, will monitor leader when transactions arrive
+[Node 9] Starting gRPC server on localhost:9009
+[Node 9] Server ready on localhost:9009
+Node 9 running on localhost:9009
+[Node 9] Status changed: true -> true (active)
+[Node 9] FLUSHING SYSTEM STATE
+[DB] Cluster 3 (Node 9) initialized with accounts 6001-9000 (3000 accounts)
+[Node 9] System state flushed successfully
+[Node 9] Status changed: true -> true (active)
+[Node 9] Received ACCEPT from node 7 (leader) for seq 1
+[Node 9] Accepting ACCEPT message for seq 1
+[Node 9] Sending ACCEPTED for seq 1
+[Node 9] Starting request-based failure detection timer (timeout: 2s)
+[Node 9] Received COMMIT from node 7 for seq 1
+[Node 9] Executing with DB persistence: 6001 -> 6002, amount: 1
+[Node 9] Transaction executed and persisted successfully
+[Node 9] Transaction committed and executed: success (seq=1)
+[Node 9]  LEADER TIMEOUT DETECTED! (2.01s since last message)
+[Node 9] Initiating leader election
+[Node 9] Election already in progress, skipping
+[Node 9] Received balance request (querying database)
+[Node 9] Sending balance response with 3000 accounts from database
+[Node 9] FLUSHING SYSTEM STATE
+[DB] Cluster 3 (Node 9) initialized with accounts 6001-9000 (3000 accounts)
+[Node 9] Stopped existing timer during flush
+[Node 9] System state flushed successfully
+[Node 9] Status changed: true -> false (inactive)
+[Node 9] Received balance request (querying database)
+[Node 9] Sending balance response with 3000 accounts from database
+[Node 9] FLUSHING SYSTEM STATE
+[DB] Cluster 3 (Node 9) initialized with accounts 6001-9000 (3000 accounts)
+[Node 9] System state flushed successfully
+[Node 9] Becoming active - will catch up asynchronously
+[Node 9] Status changed: false -> true (active)
+[Node 9] Starting async catch-up from leader
+[Node 9] Found leader at node 7, requesting committed log
+[Node 9] Received 0 committed entries from leader, currently at seq 0
+[Node 9] Catch-up complete: executed 0 missing transactions, now at seq 0
+[Node 9] Successfully caught up with leader
+[Node 9] Received ACCEPT from node 7 (leader) for seq 1
+[Node 9] Accepting ACCEPT message for seq 1
+[Node 9] Sending ACCEPTED for seq 1
+[Node 9] Starting request-based failure detection timer (timeout: 2s)
+[Node 9] Stopping failure detection timer
+[Node 9] Received COMMIT from node 7 for seq 1
+[Node 9] Executing with DB persistence: 6001 -> 6002, amount: 1
+[Node 9] Transaction executed and persisted successfully
+[Node 9] Transaction committed and executed: success (seq=1)
+[Node 9] Starting request-based failure detection timer (timeout: 2s)
+[Node 9] Received ACCEPT from node 7 (leader) for seq 2
+[Node 9] Accepting ACCEPT message for seq 2
+[Node 9] Sending ACCEPTED for seq 2
+[Node 9] Received COMMIT from node 7 for seq 2
+[Node 9] Executing with DB persistence: 6003 -> 6004, amount: 1
+[Node 9] Transaction executed and persisted successfully
+[Node 9] Transaction committed and executed: success (seq=2)
+[Node 9] Status changed: true -> false (inactive)
+[Node 9] Stopping failure detection timer
+[Node 9] Becoming active - will catch up asynchronously
+[Node 9] Status changed: false -> true (active)
+[Node 9] Starting async catch-up from leader
+[Node 9] Found leader at node 7, requesting committed log
+[Node 9] Received 3 committed entries from leader, currently at seq 2
+[Node 9] Catching up: executing seq 3 (6005->6006,1)
+[Node 9] Catch-up complete: executed 0 missing transactions, now at seq 2
+[Node 9] Successfully caught up with leader
+[Node 9] Received ACCEPT from node 7 (leader) for seq 4
+[Node 9] Accepting ACCEPT message for seq 4
+[Node 9] Sending ACCEPTED for seq 4
+[Node 9] Starting request-based failure detection timer (timeout: 2s)
+[Node 9] Received COMMIT from node 7 for seq 4
+[Node 9] Executing with DB persistence: 6007 -> 6008, amount: 1
+[Node 9] Transaction executed and persisted successfully
+[Node 9] Transaction committed and executed: success (seq=4)
+[Node 9] Received ACCEPT from node 7 (leader) for seq 5
+[Node 9] Accepting ACCEPT message for seq 5
+[Node 9] Sending ACCEPTED for seq 5
+[Node 9] Received COMMIT from node 7 for seq 5
+[Node 9] Executing with DB persistence: 6009 -> 6010, amount: 1
+[Node 9] Transaction executed and persisted successfully
+[Node 9] Transaction committed and executed: success (seq=5)
+[Node 9] Not leader, relaying request to leader node 7 at localhost:9007
+[Node 9] Relaying request to leader node 7
+[Node 9] Leader relay failed: rpc error: code = Unknown desc = node is inactive
+[Node 9] Received PREPARE from node 8, ballot (1,8)
+[Node 9] Accepting PREPARE, updating promised ballot
+[Node 9] Sending ACK with 4 log entries
+[Node 9] Starting election with ballot (1,9)
+[Node 9] Received PREPARE from node 9, ballot (1,9)
+[Node 9] Accepting PREPARE, updating promised ballot
+[Node 9] Sending ACK with 4 log entries
+[Node 9] Received PROMISE from node 9 (1/3)
+[Node 9] Received ACCEPT from node 8 (leader) for seq 1
+[Node 9] Rejecting ACCEPT, ballot too low
+[Node 9] Received NEW-VIEW from node 8 with ballot (1,8) containing 5 entries
+[Node 9] Processed NEW-VIEW, new leader is node 8. Following normal protocol for 5 entries.
+[Node 9] Received PROMISE from node 8 (2/3)
+[Node 9] Election successful! Got 2 promises (majority: 2)
+[Node 9] 👑 Became the NEW LEADER with ballot (1,9)
+[Node 9] Aggregated AcceptLog: 5 unique sequences (max seq: 5)
+[Node 9] NEW-VIEW seq 1: existing transaction
+[Node 9] NEW-VIEW seq 2: existing transaction
+[Node 9] NEW-VIEW seq 3: existing transaction
+[Node 9] NEW-VIEW seq 4: existing transaction
+[Node 9] NEW-VIEW seq 5: existing transaction
+[Node 9] Broadcasting NEW-VIEW with 5 entries
+[Node 9] Processing NEW-VIEW entry seq 1
+[Node 9] Broadcasting ACCEPT to all nodes for seq 1 (phase: )
+[Node 9] Received NEW-VIEW from node 9 with ballot (1,9) containing 5 entries
+[Node 9] Processed NEW-VIEW, new leader is node 9. Following normal protocol for 5 entries.
+[Node 9] Stopping failure detection timer
+[Node 9] Received ACCEPT from node 9 (leader) for seq 1
+[Node 9] Accepting ACCEPT message for seq 1
+[Node 9] Sending ACCEPTED for seq 1
+[Node 9] Self-accepted for seq 1
+[Node 9] Node 8 accepted for seq 1
+[Node 9] Got majority (2/2) for seq 1, executing and committing
+[Node 9] Seq 1 already executed, skipping
+[Node 9] Broadcasting COMMIT to all nodes for seq 1
+[Node 9] Received COMMIT from node 9 for seq 1
+[Node 9] Transaction seq 1 already executed (client 6001, timestamp 1765387935909), skipping re-execution
+[Node 9] Self-committed for seq 1
+[Node 9] Node 7 committed for seq 1
+[Node 9] Node 8 committed for seq 1
+[Node 9] Acquiring locks on sender=6013 and receiver=6014
+[Node 9] Successfully acquired locks on both accounts
+[Node 9] Processing as leader - Starting Paxos protocol
+[Node 9] Phase 1: Broadcasting ACCEPT message for seq 6
+[Node 9] Broadcasting ACCEPT to all nodes for seq 6 (phase: )
+[Node 9] Received ACCEPT from node 9 (leader) for seq 6
+[Node 9] Accepting ACCEPT message for seq 6
+[Node 9] Sending ACCEPTED for seq 6
+[Node 9] Self-accepted for seq 6
+[Node 9] Node 8 accepted for seq 6
+[Node 9] Received majority (2) ACCEPTED responses for seq 6
+[Node 9] Executing with DB persistence: 6013 -> 6014, amount: 1
+[Node 9] Processing NEW-VIEW entry seq 2
+[Node 9] Broadcasting ACCEPT to all nodes for seq 2 (phase: )
+[Node 9] Node 8 accepted for seq 2
+[Node 9] Transaction executed and persisted successfully
+[Node 9] Leader executed transaction: success (seq=6)
+[Node 9] Phase 2: Broadcasting COMMIT message for seq 6
+[Node 9] Broadcasting COMMIT to all nodes for seq 6
+[Node 9] Received ACCEPT from node 8 (leader) for seq 2
+[Node 9] Rejecting ACCEPT, ballot too low
+[Node 9] Received ACCEPT from node 9 (leader) for seq 2
+[Node 9] Received COMMIT from node 9 for seq 6
+[Node 9] Transaction seq 6 already executed (client 6013, timestamp 1765387940371), skipping re-execution
+[Node 9] Self-committed for seq 6
+[Node 9] Transaction completed successfully
+[Node 9] Released locks on sender=6013 and receiver=6014 (err=<nil>)
+[Node 9] Accepting ACCEPT message for seq 2
+[Node 9] Sending ACCEPTED for seq 2
+[Node 9] Self-accepted for seq 2
+[Node 9] Acquiring locks on sender=6011 and receiver=6012
+[Node 9] Successfully acquired locks on both accounts
+[Node 9] Processing as leader - Starting Paxos protocol
+[Node 9] Phase 1: Broadcasting ACCEPT message for seq 7
+[Node 9] Broadcasting ACCEPT to all nodes for seq 7 (phase: )
+[Node 9] Got majority (2/2) for seq 2, executing and committing
+[Node 9] Received ACCEPT from node 9 (leader) for seq 7
+[Node 9] Accepting ACCEPT message for seq 7
+[Node 9] Sending ACCEPTED for seq 7
+[Node 9] Self-accepted for seq 7
+[Node 9] Seq 2 already executed, skipping
+[Node 9] Broadcasting COMMIT to all nodes for seq 2
+[Node 9] Node 7 committed for seq 6
+[Node 9] Received COMMIT from node 9 for seq 2
+[Node 9] Transaction seq 2 already executed (client 6003, timestamp 1765387936385), skipping re-execution
+[Node 9] Self-committed for seq 2
+[Node 9] Node 7 committed for seq 2
+[Node 9] Processing NEW-VIEW entry seq 3
+[Node 9] Broadcasting ACCEPT to all nodes for seq 3 (phase: )
+[Node 9] Received ACCEPT from node 9 (leader) for seq 3
+[Node 9] Accepting ACCEPT message for seq 3
+[Node 9] Sending ACCEPTED for seq 3
+[Node 9] Self-accepted for seq 3
+[Node 9] Received ACCEPT from node 8 (leader) for seq 3
+[Node 9] Rejecting ACCEPT, ballot too low
+[Node 9] Node 8 committed for seq 6
+[Node 9] Node 8 accepted for seq 7
+[Node 9] Received majority (2) ACCEPTED responses for seq 7
+[Node 9] Executing with DB persistence: 6011 -> 6012, amount: 1
+[Node 9] Node 8 committed for seq 2
+[Node 9] Node 8 accepted for seq 3
+[Node 9] Got majority (2/2) for seq 3, executing and committing
+[Node 9] Transaction executed and persisted successfully
+[Node 9] Leader executed transaction: success (seq=7)
+[Node 9] Phase 2: Broadcasting COMMIT message for seq 7
+[Node 9] Broadcasting COMMIT to all nodes for seq 7
+[Node 9] Executing with DB persistence: 6005 -> 6006, amount: 1
+[Node 9] Transaction completed successfully
+[Node 9] Released locks on sender=6011 and receiver=6012 (err=<nil>)
+[Node 9] Node 7 committed for seq 7
+[Node 9] Transaction executed and persisted successfully
+[Node 9] Leader executed NEW-VIEW seq 3: success
+[Node 9] Broadcasting COMMIT to all nodes for seq 3
+[Node 9] Received ACCEPT from node 8 (leader) for seq 4
+[Node 9] Rejecting ACCEPT, ballot too low
+[Node 9] Received COMMIT from node 9 for seq 7
+[Node 9] Node 8 committed for seq 7
+[Node 9] Received COMMIT from node 9 for seq 3
+[Node 9] Transaction seq 3 already executed (client 6005, timestamp 1765387937567), skipping re-execution
+[Node 9] Self-committed for seq 3
+[Node 9] Transaction seq 7 already executed (client 6011, timestamp 1765387940469), skipping re-execution
+[Node 9] Self-committed for seq 7
+[Node 9] Node 7 committed for seq 3
+[Node 9] Node 8 committed for seq 3
+[Node 9] Processing NEW-VIEW entry seq 4
+[Node 9] Broadcasting ACCEPT to all nodes for seq 4 (phase: )
+[Node 9] Received ACCEPT from node 9 (leader) for seq 4
+[Node 9] Accepting ACCEPT message for seq 4
+[Node 9] Sending ACCEPTED for seq 4
+[Node 9] Self-accepted for seq 4
+[Node 9] Received ACCEPT from node 8 (leader) for seq 5
+[Node 9] Rejecting ACCEPT, ballot too low
+[Node 9] Node 8 accepted for seq 4
+[Node 9] Got majority (2/2) for seq 4, executing and committing
+[Node 9] Seq 4 already executed, skipping
+[Node 9] Broadcasting COMMIT to all nodes for seq 4
+[Node 9] Received COMMIT from node 9 for seq 4
+[Node 9] Transaction seq 4 already executed (client 6007, timestamp 1765387938551), skipping re-execution
+[Node 9] Self-committed for seq 4
+[Node 9] Node 7 committed for seq 4
+[Node 9] Node 8 committed for seq 4
+[Node 9] Processing NEW-VIEW entry seq 5
+[Node 9] Broadcasting ACCEPT to all nodes for seq 5 (phase: )
+[Node 9] Received ACCEPT from node 9 (leader) for seq 5
+[Node 9] Accepting ACCEPT message for seq 5
+[Node 9] Sending ACCEPTED for seq 5
+[Node 9] Self-accepted for seq 5
+[Node 9] Node 8 accepted for seq 5
+[Node 9] Got majority (2/2) for seq 5, executing and committing
+[Node 9] Seq 5 already executed, skipping
+[Node 9] Broadcasting COMMIT to all nodes for seq 5
+[Node 9] Received COMMIT from node 9 for seq 5
+[Node 9] Transaction seq 5 already executed (client 6009, timestamp 1765387939002), skipping re-execution
+[Node 9] Self-committed for seq 5
+[Node 9] Node 7 committed for seq 5
+[Node 9] Node 8 committed for seq 5
+[Node 9] NEW-VIEW processing complete, ready for new transactions
+[Node 9] Received balance request (querying database)
+[Node 9] Sending balance response with 3000 accounts from database
+[Node 9] Received balance request (querying database)
+[Node 9] Sending balance response with 3000 accounts from database
+[Node 9] FLUSHING SYSTEM STATE
+[DB] Cluster 3 (Node 9) initialized with accounts 6001-9000 (3000 accounts)
+[Node 9] System state flushed successfully
+[Node 9] Status changed: true -> true (active)
+[Node 9] Received balance request (querying database)
+[Node 9] Sending balance response with 3000 accounts from database
+[Node 9] FLUSHING SYSTEM STATE
+[DB] Cluster 3 (Node 9) initialized with accounts 6001-9000 (3000 accounts)
+[Node 9] System state flushed successfully
+[Node 9] Status changed: true -> false (inactive)
+[Node 9] Received balance request (querying database)
+[Node 9] Sending balance response with 3000 accounts from database
