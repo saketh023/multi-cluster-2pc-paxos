@@ -1475,6 +1475,7 @@ func main() {
 func showInteractiveMenu(nodeAddresses map[int]string, testSetStats *BenchmarkStats) {
 	scanner := bufio.NewScanner(os.Stdin)
 	for {
+		// Show the menu
 		fmt.Println("\nSelect an option:")
 		fmt.Println("1. PrintDB - Show modified account balances from all nodes")
 		fmt.Println("2. PrintBalance - Get balance for a specific client ID")
@@ -1482,15 +1483,18 @@ func showInteractiveMenu(nodeAddresses map[int]string, testSetStats *BenchmarkSt
 		fmt.Println("4. Performance - Show throughput and latency metrics")
 		fmt.Println("5. PrintReshard - Analyze and optimize data sharding")
 		fmt.Println("6. Continue to next test set")
-		fmt.Println("7. SmallBank Benchmark - Generate and execute workload")
+		fmt.Println("7. SmallBank Benchmark - Generate and execute SmallBank workload")
 
+		// Read user input
 		scanner.Scan()
 		input := scanner.Text()
 
+		// Handle the input
 		switch input {
 		case "1":
 			printDB(nodeAddresses)
 		case "2":
+			// Get client ID from user
 			fmt.Print("Enter client ID (account ID): ")
 			scanner.Scan()
 			clientID := scanner.Text()
@@ -1508,10 +1512,184 @@ func showInteractiveMenu(nodeAddresses map[int]string, testSetStats *BenchmarkSt
 		case "6":
 			fmt.Println("Continuing to next test set...")
 			return
+		case "7":
+			runSmallBankBenchmark(nodeAddresses, scanner)
 		default:
 			fmt.Println("Invalid selection. Please choose a valid option.")
 		}
 	}
+}
+
+func runSmallBankBenchmark(nodeAddresses map[int]string, scanner *bufio.Scanner) {
+	fmt.Println("\n" + strings.Repeat("=", 80))
+	fmt.Println("SmallBank Benchmark - Workload Generator")
+	fmt.Println(strings.Repeat("=", 80))
+
+	fmt.Print("Enter number of transactions: ")
+	scanner.Scan()
+	numTxns, err := strconv.Atoi(scanner.Text())
+	if err != nil || numTxns <= 0 {
+		fmt.Println("Invalid number. Please enter a positive integer.")
+		return
+	}
+
+	fmt.Print("Enter read-write percentage (0-100): ")
+	scanner.Scan()
+	rwPercent, err := strconv.ParseFloat(scanner.Text(), 64)
+	if err != nil || rwPercent < 0 || rwPercent > 100 {
+		fmt.Println("Invalid percentage. Please enter a value between 0 and 100.")
+		return
+	}
+	readWriteRatio := rwPercent / 100.0
+
+	fmt.Print("Enter cross-shard percentage (0-100, out of read-write): ")
+	scanner.Scan()
+	csPercent, err := strconv.ParseFloat(scanner.Text(), 64)
+	if err != nil || csPercent < 0 || csPercent > 100 {
+		fmt.Println("Invalid percentage. Please enter a value between 0 and 100.")
+		return
+	}
+	crossShardRatio := csPercent / 100.0
+
+	fmt.Print("Enter distribution type (uniform/skewed): ")
+	scanner.Scan()
+	distribution := strings.ToLower(strings.TrimSpace(scanner.Text()))
+	if distribution != "uniform" && distribution != "skewed" {
+		fmt.Println("Invalid distribution. Please enter 'uniform' or 'skewed'.")
+		return
+	}
+
+	var skewness float64 = 0.0
+	if distribution == "skewed" {
+		fmt.Print("Enter skewness parameter (0.0-1.0, higher = more hotkeys): ")
+		scanner.Scan()
+		skewness, err = strconv.ParseFloat(scanner.Text(), 64)
+		if err != nil || skewness < 0.0 || skewness > 1.0 {
+			fmt.Println("Invalid skewness. Please enter a value between 0.0 and 1.0.")
+			return
+		}
+	}
+
+	fmt.Println("\n" + strings.Repeat("-", 80))
+	fmt.Println("Benchmark Configuration:")
+	fmt.Printf("  Transactions:       %d\n", numTxns)
+	fmt.Printf("  Read-Write:         %.1f%%\n", readWriteRatio*100)
+	fmt.Printf("  Cross-Shard:        %.1f%% (of read-write)\n", crossShardRatio*100)
+	fmt.Printf("  Distribution:       %s\n", distribution)
+	if distribution == "skewed" {
+		fmt.Printf("  Skewness:           %.2f\n", skewness)
+	}
+	fmt.Println(strings.Repeat("-", 80))
+
+	intrashardRatio := 1.0 - crossShardRatio
+	readOnlyRatio := 1.0 - readWriteRatio
+
+	benchmark := NewSmallBankBenchmark(readOnlyRatio, intrashardRatio, skewness, distribution)
+
+	fmt.Println("\nGenerating workload...")
+	workload := benchmark.GenerateWorkload(numTxns)
+	fmt.Printf("Generated %d transactions\n", len(workload))
+
+	fmt.Println("\nExecuting transactions...")
+	benchStats := NewBenchmarkStats()
+	successCount := 0
+	failureCount := 0
+	readOnlyCount := 0
+	readWriteCount := 0
+
+	clientInstances := make(map[string]*Client)
+
+	for i, txn := range workload {
+		parts := strings.Split(txn, ",")
+
+		if len(parts) == 1 {
+			readOnlyCount++
+			sender := strings.TrimSpace(parts[0])
+			leaderNode := getClusterLeaderForAccount(sender)
+
+			startTime := time.Now()
+			conn, err := grpc.Dial(nodeAddresses[leaderNode], grpc.WithTransportCredentials(insecure.NewCredentials()))
+			if err == nil {
+				client := pb.NewPaxosNodeClient(conn)
+				ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
+				res, err := client.GetBalance(ctx, &pb.BalanceRequest{})
+				cancel()
+				conn.Close()
+				duration := time.Since(startTime)
+				benchStats.RecordRequest(duration)
+
+				if err == nil && res.Balances != nil {
+					if _, exists := res.Balances[sender]; exists {
+						successCount++
+					} else {
+						failureCount++
+					}
+				} else {
+					failureCount++
+				}
+			} else {
+				failureCount++
+			}
+		} else if len(parts) == 3 {
+			readWriteCount++
+			sender := strings.TrimSpace(parts[0])
+			receiver := strings.TrimSpace(parts[1])
+			amount, _ := strconv.Atoi(strings.TrimSpace(parts[2]))
+
+			client, exists := clientInstances[sender]
+			if !exists {
+				client = NewClient(sender, nodeAddresses)
+				clientInstances[sender] = client
+			}
+
+			clusterLeader := getClusterLeaderForAccount(sender)
+			client.mu.Lock()
+			client.CurrentLeader = clusterLeader
+			client.mu.Unlock()
+
+			if client.ConnectToNode(clusterLeader) == nil {
+				startTime := time.Now()
+				err := client.SendTransaction(sender, receiver, amount)
+				duration := time.Since(startTime)
+				benchStats.RecordRequest(duration)
+
+				if err == nil {
+					successCount++
+				} else {
+					failureCount++
+				}
+			} else {
+				failureCount++
+			}
+		}
+
+		if (i+1)%100 == 0 {
+			fmt.Printf("Progress: %d/%d transactions executed\n", i+1, len(workload))
+		}
+	}
+
+	fmt.Println("\n" + strings.Repeat("=", 80))
+	fmt.Println("SmallBank Benchmark Results")
+	fmt.Println(strings.Repeat("=", 80))
+	fmt.Printf("Total Transactions:     %d\n", len(workload))
+	fmt.Printf("  Read-Only:            %d (%.1f%%)\n", readOnlyCount, float64(readOnlyCount)*100/float64(len(workload)))
+	fmt.Printf("  Read-Write:           %d (%.1f%%)\n", readWriteCount, float64(readWriteCount)*100/float64(len(workload)))
+	fmt.Printf("\nExecution Results:\n")
+	fmt.Printf("  Successful:           %d (%.1f%%)\n", successCount, float64(successCount)*100/float64(len(workload)))
+	fmt.Printf("  Failed:               %d (%.1f%%)\n", failureCount, float64(failureCount)*100/float64(len(workload)))
+
+	count, avgTime, minTime, maxTime := benchStats.GetStats()
+	if count > 0 {
+		totalDuration := time.Duration(count) * avgTime
+		throughput := float64(count) / totalDuration.Seconds()
+
+		fmt.Printf("\nPerformance Metrics:\n")
+		fmt.Printf("  Throughput:           %.2f txn/sec\n", throughput)
+		fmt.Printf("  Latency (avg):        %v\n", avgTime)
+		fmt.Printf("  Latency (min):        %v\n", minTime)
+		fmt.Printf("  Latency (max):        %v\n", maxTime)
+	}
+	fmt.Println(strings.Repeat("=", 80))
 }
 
 // printDB shows modified account balances (balance != 10) from all nodes in parallel
