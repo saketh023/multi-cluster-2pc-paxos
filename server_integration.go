@@ -421,12 +421,8 @@ func (es *EnhancedPaxosServerState) GetBalance(ctx context.Context, req *pb.Bala
 	return response, nil
 }
 
-// HandleClientRequest overrides base PaxosServer to add lock checking for intra-shard transactions
-// Per spec: "The leader needs to ensure there are no locks on data items s and r. If data item s or r
-// is already locked, the leader simply skips the transaction. Otherwise, it obtains locks on both items
-// before sending an accept message."
+
 func (es *EnhancedPaxosServerState) HandleClientRequest(ctx context.Context, req *pb.ClientRequest) (*pb.ReplyMessage, error) {
-	// First check if this is a valid leader and active node (delegate to base server for these checks)
 	es.state.mu.RLock()
 	if !es.state.IsActive {
 		es.state.mu.RUnlock()
@@ -474,18 +470,14 @@ func (es *EnhancedPaxosServerState) HandleClientRequest(ctx context.Context, req
 	// Check if sender or receiver is locked
 	if es.lockMgr.IsLocked(sender) {
 		fmt.Printf("[Node %d] SKIP transaction: sender %s is locked\n", es.state.NodeID, sender)
-		// Per spec: "simply skips the transaction" - don't send reply, client will retry
 		return nil, fmt.Errorf("sender locked, skipping transaction")
 	}
 
 	if es.lockMgr.IsLocked(receiver) {
 		fmt.Printf("[Node %d] SKIP transaction: receiver %s is locked\n", es.state.NodeID, receiver)
-		// Per spec: "simply skips the transaction" - don't send reply, client will retry
 		return nil, fmt.Errorf("receiver locked, skipping transaction")
 	}
 
-	// Acquire locks on BOTH accounts before running Paxos
-	// This ensures no concurrent transactions can access these accounts during processing
 	fmt.Printf("[Node %d] Acquiring locks on sender=%s and receiver=%s\n", es.state.NodeID, sender, receiver)
 
 	if !es.lockMgr.AcquireLock(sender) {
@@ -494,7 +486,6 @@ func (es *EnhancedPaxosServerState) HandleClientRequest(ctx context.Context, req
 	}
 
 	if !es.lockMgr.AcquireLock(receiver) {
-		// Failed to acquire receiver lock, release sender lock
 		es.lockMgr.ReleaseLock(sender)
 		fmt.Printf("[Node %d] Failed to acquire lock on receiver %s, released sender lock\n", es.state.NodeID, receiver)
 		return nil, fmt.Errorf("failed to acquire receiver lock")
@@ -505,8 +496,6 @@ func (es *EnhancedPaxosServerState) HandleClientRequest(ctx context.Context, req
 	// Now run Paxos consensus via base server
 	reply, err := es.PaxosServer.HandleClientRequest(ctx, req)
 
-	// ALWAYS release locks after transaction completes (success or failure)
-	// This ensures locks don't get stuck if consensus fails
 	es.lockMgr.ReleaseLock(sender)
 	es.lockMgr.ReleaseLock(receiver)
 	fmt.Printf("[Node %d] Released locks on sender=%s and receiver=%s (err=%v)\n", es.state.NodeID, sender, receiver, err)
@@ -667,7 +656,6 @@ func (es *EnhancedPaxosServerState) ProcessCrossShardTransaction(ctx context.Con
 
 // ExecuteReadOnly handles balance query transactions
 func (es *EnhancedPaxosServerState) ExecuteReadOnly(accountID string) (int, error) {
-	// Check if account is locked (per Q&A: need to check lock for read-only)
 	if es.lockMgr.IsLocked(accountID) {
 		fmt.Printf("[Node %d] Account %s is locked, skipping read-only transaction\n", es.state.NodeID, accountID)
 		// Skip - return error so client will retry
@@ -819,15 +807,13 @@ func (es *EnhancedPaxosServerState) FlushState(ctx context.Context, req *pb.Flus
 	es.state.AcceptedBallot = &pb.BallotNumber{Number: 0, NodeId: 0}
 	es.state.AcceptedValue = nil
 
-	// Reset IsLeader to default cluster leaders (n1, n4, n7) at start of each test set
-	// Per spec: "n1, n4, and n7 should be elected as the leaders of the different clusters"
+
 	if es.state.NodeID == 1 || es.state.NodeID == 4 || es.state.NodeID == 7 {
 		es.state.IsLeader = true
 	} else {
 		es.state.IsLeader = false
 	}
 
-	// Reset CurrentLeaderID to default cluster leaders
 	if es.state.NodeID >= 1 && es.state.NodeID <= 3 {
 		es.state.CurrentLeaderID = 1
 	} else if es.state.NodeID >= 4 && es.state.NodeID <= 6 {
@@ -836,10 +822,8 @@ func (es *EnhancedPaxosServerState) FlushState(ctx context.Context, req *pb.Flus
 		es.state.CurrentLeaderID = 7
 	}
 
-	// Keep IsActive unchanged - it persists across test sets
 
-	// 3.5. Reset timer state
-	// Stop any existing timer by sending stop signal
+
 	if es.state.TimerRunning {
 		select {
 		case es.state.timerStopChan <- true:
@@ -849,22 +833,22 @@ func (es *EnhancedPaxosServerState) FlushState(ctx context.Context, req *pb.Flus
 		}
 		es.state.TimerRunning = false
 	}
-	// Reset election state
+
 	es.state.ElectionInProgress = false
 	es.state.ReceivedPrepares = make(map[int]*pb.PrepareMessage)
 
-	// 4. Reset locks and WAL
+
 	es.lockMgr = NewLockManager()
 	es.wal = NewWriteAheadLog()
 	es.twoPCSeq = make(map[string]int32)
 
-	// 5. Reset transaction history for resharding (but NOT shard mapping - it persists)
+
 	es.transactionHistory = NewTransactionHistory(10000)
 
-	// 6. Reset performance metrics (per Q&A: should be per test case)
+
 	es.performanceMetrics = NewPerformanceMetrics()
 
-	// NOTE: shardMapping is NOT reset - it persists across test cases after resharding
+
 
 	fmt.Printf("[Node %d] System state flushed successfully\n", es.state.NodeID)
 

@@ -211,13 +211,10 @@ func (tpc *TwoPhaseCommitCoordinator) getParticipantClusterLeader(participantClu
 	return defaultLeader, defaultAddr, nil
 }
 
-// InitiateTwoPhaseCommit starts a cross-shard transaction as coordinator
-// Per Q&A: "If the coordinator is not able to obtain a lock on the sender... coordinator should simply
-// skip the transaction."
 func (tpc *TwoPhaseCommitCoordinator) InitiateTwoPhaseCommit(senderID, receiverID string, amount int, req *pb.ClientRequest) (string, error) {
 	txID := fmt.Sprintf("2PC-%d-%d", time.Now().Unix(), time.Now().Nanosecond())
 
-	// Check if sender is locked FIRST (before running Paxos)
+	// Check if sender is locked first
 	if tpc.lockMgr.IsLocked(senderID) {
 		fmt.Printf("[2PC Coordinator] SKIP: sender %s is already locked, will not run Paxos\n", senderID)
 		return "", fmt.Errorf("SKIP: sender locked")

@@ -1,4 +1,3 @@
-// client.go - Banking client implementation - Final Commit
 package main
 
 import (
@@ -20,27 +19,23 @@ import (
 	"google.golang.org/grpc/credentials/insecure"
 )
 
-// BenchmarkStats tracks performance metrics for requests
 type BenchmarkStats struct {
-	requestTimes []time.Duration // Individual request times
+	requestTimes []time.Duration
 	mu           sync.Mutex
 }
 
-// NewBenchmarkStats creates a new benchmark stats tracker
 func NewBenchmarkStats() *BenchmarkStats {
 	return &BenchmarkStats{
 		requestTimes: make([]time.Duration, 0),
 	}
 }
 
-// RecordRequest silently records the time taken for a request
 func (bs *BenchmarkStats) RecordRequest(duration time.Duration) {
 	bs.mu.Lock()
 	defer bs.mu.Unlock()
 	bs.requestTimes = append(bs.requestTimes, duration)
 }
 
-// GetAverageTime calculates and returns the average request time
 func (bs *BenchmarkStats) GetAverageTime() time.Duration {
 	bs.mu.Lock()
 	defer bs.mu.Unlock()
@@ -57,7 +52,6 @@ func (bs *BenchmarkStats) GetAverageTime() time.Duration {
 	return total / time.Duration(len(bs.requestTimes))
 }
 
-// GetStats returns detailed statistics
 func (bs *BenchmarkStats) GetStats() (count int, avgTime time.Duration, minTime time.Duration, maxTime time.Duration) {
 	bs.mu.Lock()
 	defer bs.mu.Unlock()
@@ -85,27 +79,20 @@ func (bs *BenchmarkStats) GetStats() (count int, avgTime time.Duration, minTime 
 	return count, avgTime, minTime, maxTime
 }
 
-// Global shard mapping that persists across test sets
 var (
-	shardMapping = map[int]int{
-		// Initialize with default range-based mapping
-		// Cluster 1: 1-3000, Cluster 2: 3001-6000, Cluster 3: 6001-9000
-	}
+	shardMapping   = map[int]int{}
 	shardMappingMu sync.RWMutex
 
-	// Transaction history for resharding analysis (only last test set)
 	transactionHistory   []ReshardTransaction
 	transactionHistoryMu sync.Mutex
 )
 
-// ReshardTransaction tracks a transaction for resharding analysis
 type ReshardTransaction struct {
 	Sender      int
 	Receiver    int
 	IsReadWrite bool
 }
 
-// Client represents a banking client
 type Client struct {
 	ID            string
 	LastTimestamp int64
@@ -113,23 +100,20 @@ type Client struct {
 	NodeAddresses map[int]string
 	Connections   map[int]pb.PaxosNodeClient
 	mu            sync.Mutex
-	benchStats    *BenchmarkStats // Benchmark statistics tracker
+	benchStats    *BenchmarkStats
 }
 
-// FailedTransaction represents a transaction that failed to reach consensus
 type FailedTransaction struct {
 	Sender      string
 	Receiver    string
 	Amount      int
 	Timestamp   int64
 	ClientID    string
-	FirstFailed time.Time // Track when first failed for backoff calculation
-	RetryCount  int       // Track number of retries
-	IsAborted   bool      // If true, this transaction was explicitly aborted (don't retry)
+	FirstFailed time.Time
+	RetryCount  int
+	IsAborted   bool
 }
 
-// RetryQueue manages failed transactions for background retry
-// Per Q&A: Retries should NOT continue across test set boundaries
 type RetryQueue struct {
 	queue         chan *FailedTransaction
 	clients       map[string]*Client
@@ -137,12 +121,10 @@ type RetryQueue struct {
 	mu            sync.RWMutex
 	stopChan      chan bool
 	wg            sync.WaitGroup
-	maxRetries    int  // Maximum retries per transaction
-	testSetActive bool // Flag to stop retries when test set ends
+	maxRetries    int
+	testSetActive bool
 }
 
-// NewRetryQueue creates a new retry queue manager
-// Per Q&A: Retries are only for SKIPPED transactions (no lock, no quorum), NOT ABORTED
 func NewRetryQueue(nodeAddresses map[int]string, bufferSize int, maxRetries int) *RetryQueue {
 	rq := &RetryQueue{
 		queue:         make(chan *FailedTransaction, bufferSize),
@@ -153,8 +135,7 @@ func NewRetryQueue(nodeAddresses map[int]string, bufferSize int, maxRetries int)
 		testSetActive: true,
 	}
 
-	// Start retry workers (silent background operation)
-	numWorkers := 3 // 3 concurrent retry workers
+	numWorkers := 3
 	for i := 0; i < numWorkers; i++ {
 		rq.wg.Add(1)
 		go rq.retryWorker(i)
@@ -163,7 +144,6 @@ func NewRetryQueue(nodeAddresses map[int]string, bufferSize int, maxRetries int)
 	return rq
 }
 
-// retryWorker processes failed transactions from the queue continuously
 func (rq *RetryQueue) retryWorker(workerID int) {
 	defer rq.wg.Done()
 
@@ -177,7 +157,6 @@ func (rq *RetryQueue) retryWorker(workerID int) {
 				continue
 			}
 
-			// Get or create client for this sender
 			rq.mu.Lock()
 			client, exists := rq.clients[failedTx.ClientID]
 			if !exists {
@@ -186,50 +165,41 @@ func (rq *RetryQueue) retryWorker(workerID int) {
 			}
 			rq.mu.Unlock()
 
-			// Calculate backoff based on how long this transaction has been failing
 			elapsed := time.Since(failedTx.FirstFailed)
-			backoff := 50 * time.Millisecond // Retry Backoff: 50ms base (optimized)
+			backoff := 50 * time.Millisecond
 			if elapsed > 3*time.Second {
-				backoff = 200 * time.Millisecond // Retry Backoff: 200ms for persistent failures
+				backoff = 200 * time.Millisecond
 			} else if elapsed > 1*time.Second {
-				backoff = 100 * time.Millisecond // Retry Backoff: 100ms intermediate
+				backoff = 100 * time.Millisecond
 			}
 			time.Sleep(backoff)
 
-			// Check if test set is still active (don't retry across test set boundaries)
 			rq.mu.RLock()
 			testSetActive := rq.testSetActive
 			maxRetries := rq.maxRetries
 			rq.mu.RUnlock()
 
 			if !testSetActive {
-				// Test set ended, stop retrying
 				continue
 			}
 
-			// Check if this transaction was aborted (don't retry aborted transactions)
 			if failedTx.IsAborted {
 				continue
 			}
 
-			// Check retry limit
 			failedTx.RetryCount++
 			if failedTx.RetryCount > maxRetries {
-				// Exceeded max retries, give up
 				continue
 			}
 
-			// Attempt the transaction silently
 			err := client.SendTransaction(failedTx.Sender, failedTx.Receiver, failedTx.Amount)
 
 			if err != nil {
-				// Check if it's an abort (don't retry)
 				if strings.Contains(err.Error(), "aborted") || strings.Contains(err.Error(), "ABORT") {
 					failedTx.IsAborted = true
 					continue
 				}
 
-				// Still failed - re-queue if test set still active
 				rq.mu.RLock()
 				stillActive := rq.testSetActive
 				rq.mu.RUnlock()
@@ -237,26 +207,21 @@ func (rq *RetryQueue) retryWorker(workerID int) {
 				if stillActive {
 					select {
 					case rq.queue <- failedTx:
-						// Successfully re-queued
+						// Successfully in requeue
 					default:
-						// Queue full, drop this attempt
+						// Queue is full drop this attempt
 					}
 				}
 			}
-			// If successful, transaction is logged by SendTransaction, so do nothing here
 		}
 	}
 }
 
-// AddFailedTransaction adds a failed transaction to the retry queue
-// Per Q&A: Only retry SKIPPED transactions (no quorum, locked), NOT ABORTED transactions
 func (rq *RetryQueue) AddFailedTransaction(sender, receiver string, amount int, clientID string, isAborted bool) {
-	// Don't queue aborted transactions (they won't be retried per Q&A)
 	if isAborted {
 		return
 	}
 
-	// Check if test set is still active
 	rq.mu.RLock()
 	if !rq.testSetActive {
 		rq.mu.RUnlock()
@@ -277,70 +242,59 @@ func (rq *RetryQueue) AddFailedTransaction(sender, receiver string, amount int, 
 
 	select {
 	case rq.queue <- failedTx:
-		// Silently queued
 	default:
-		// Queue full - wait a bit and try again
-		time.Sleep(10 * time.Millisecond) // Coordination Delay: 10ms (optimized)
+		time.Sleep(10 * time.Millisecond)
 		select {
 		case rq.queue <- failedTx:
 		default:
-			// Still full, drop silently
 		}
 	}
 }
 
-// Stop stops the retry queue and all workers
 func (rq *RetryQueue) Stop() {
 	close(rq.stopChan)
 	rq.wg.Wait()
 }
 
-// EndTestSet marks the end of a test set, stopping all retries
-// Per project spec: Retries should NOT continue across test set boundaries
 func (rq *RetryQueue) EndTestSet() {
 	rq.mu.Lock()
 	rq.testSetActive = false
 	rq.mu.Unlock()
 
-	// Drain the queue (discard pending retries)
 	for len(rq.queue) > 0 {
 		<-rq.queue
 	}
 }
 
-// StartTestSet marks the start of a new test set, enabling retries
 func (rq *RetryQueue) StartTestSet() {
 	rq.mu.Lock()
 	rq.testSetActive = true
 	rq.mu.Unlock()
 }
 
-// GetQueueStatus returns the current queue status
 func (rq *RetryQueue) GetQueueStatus() (int, int) {
 	return len(rq.queue), cap(rq.queue)
 }
 
-// NewClient creates a new banking client
 func NewClient(clientID string, nodeAddresses map[int]string) *Client {
 	fmt.Printf("[Client %s] Creating new client\n", clientID)
 
 	return &Client{
 		ID:            clientID,
 		LastTimestamp: 0,
-		CurrentLeader: 1, // Default to node 1 as leader
+		CurrentLeader: 1,
 		NodeAddresses: nodeAddresses,
 		Connections:   make(map[int]pb.PaxosNodeClient),
 		benchStats:    NewBenchmarkStats(),
 	}
 }
 
-// ConnectToNode establishes connection to a specific node
 func (c *Client) ConnectToNode(nodeID int) error {
 	c.mu.Lock()
 	defer c.mu.Unlock()
 
 	if _, exists := c.Connections[nodeID]; exists {
-		return nil // Already connected
+		return nil
 	}
 
 	address := c.NodeAddresses[nodeID]
@@ -356,16 +310,12 @@ func (c *Client) ConnectToNode(nodeID int) error {
 	return nil
 }
 
-// DiscoverLeader queries nodes to find the current leader
-// It's cluster-aware and only queries nodes within the correct cluster based on the client's ID
 func (c *Client) DiscoverLeader() (int, error) {
 	fmt.Printf("[Client %s] Discovering current leader...\n", c.ID)
 
-	// Determine which cluster this client belongs to based on client ID
 	expectedLeader := getClusterLeaderForAccount(c.ID)
 	var clusterNodes []int
 
-	// Determine cluster nodes based on expected leader
 	if expectedLeader == 1 {
 		clusterNodes = []int{1, 2, 3} // Cluster 1
 	} else if expectedLeader == 4 {
@@ -373,12 +323,10 @@ func (c *Client) DiscoverLeader() (int, error) {
 	} else if expectedLeader == 7 {
 		clusterNodes = []int{7, 8, 9} // Cluster 3
 	} else {
-		clusterNodes = []int{1, 2, 3} // Default to Cluster 1
+		clusterNodes = []int{1, 2, 3}
 	}
 
-	// Try to query nodes ONLY within the correct cluster
 	for _, nodeID := range clusterNodes {
-		// Skip if node doesn't exist in addresses
 		if _, exists := c.NodeAddresses[nodeID]; !exists {
 			continue
 		}
@@ -388,7 +336,7 @@ func (c *Client) DiscoverLeader() (int, error) {
 			continue
 		}
 
-		ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second) // RPC Communication: 2s
+		ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
 		client := c.Connections[nodeID]
 
 		response, err := client.GetLeader(ctx, &pb.GetLeaderRequest{})
@@ -410,14 +358,11 @@ func (c *Client) DiscoverLeader() (int, error) {
 		return leaderID, nil
 	}
 
-	// If we couldn't discover leader within the cluster, default to expected cluster leader
 	fmt.Printf("[Client %s]  Failed to discover leader, defaulting to node %d\n", c.ID, expectedLeader)
 	return expectedLeader, fmt.Errorf("failed to discover leader from any node in cluster")
 }
 
-// SendTransaction sends a transaction request to the current leader
 func (c *Client) SendTransaction(sender, receiver string, amount int) error {
-	// Start timing the request
 	startTime := time.Now()
 
 	fmt.Printf("[Client %s] Sending transaction: %s -> %s, amount: %d\n",
@@ -430,9 +375,7 @@ func (c *Client) SendTransaction(sender, receiver string, amount int) error {
 	}
 
 	c.mu.Lock()
-	// Use Unix timestamp in milliseconds for proper timestamping
 	timestamp := time.Now().UnixMilli()
-	// Ensure monotonically increasing timestamps (in case of very fast operations)
 	if timestamp <= c.LastTimestamp {
 		timestamp = c.LastTimestamp + 1
 	}
@@ -447,12 +390,10 @@ func (c *Client) SendTransaction(sender, receiver string, amount int) error {
 		RequestType: "REQUEST",
 	}
 
-	// Try current leader first with timeout
 	err := c.ConnectToNode(currentLeader)
 	if err != nil {
 		fmt.Printf("[Client %s] Failed to connect to leader %d: %v, trying leader discovery...\n", c.ID, currentLeader, err)
 
-		// Try to discover the current leader
 		discoveredLeader, discErr := c.DiscoverLeader()
 		if discErr == nil {
 			currentLeader = discoveredLeader
@@ -462,7 +403,6 @@ func (c *Client) SendTransaction(sender, receiver string, amount int) error {
 			}
 		}
 
-		// If still failing, broadcast
 		if err != nil {
 			fmt.Printf("[Client %s] Leader discovery failed, broadcasting...\n", c.ID)
 			return c.broadcastTransaction(request, startTime)
@@ -471,7 +411,6 @@ func (c *Client) SendTransaction(sender, receiver string, amount int) error {
 
 	fmt.Printf("[Client %s] Sending to leader %d (timeout: 3s)\n", c.ID, currentLeader)
 
-	// Client-side timeout: 3 seconds (Client Requests)
 	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
 	defer cancel()
 
@@ -479,22 +418,17 @@ func (c *Client) SendTransaction(sender, receiver string, amount int) error {
 	reply, err := client.HandleClientRequest(ctx, request)
 
 	if err != nil {
-		// Check if this is a consensus failure
 		if strings.Contains(err.Error(), "failed to reach consensus") {
-			// Return consensus failure silently for retry queue
 			return fmt.Errorf("CONSENSUS_FAILURE: %v", err)
 		}
 
-		// Timeout or leader failure - try to discover new leader first
 		fmt.Printf("[Client %s] Leader %d timeout/failed: %v\n", c.ID, currentLeader, err)
 		fmt.Printf("[Client %s] Attempting to discover new leader...\n", c.ID)
 
-		// Try leader discovery before broadcasting
 		discoveredLeader, discErr := c.DiscoverLeader()
 		if discErr == nil && discoveredLeader != currentLeader {
 			fmt.Printf("[Client %s] New leader discovered: %d, retrying...\n", c.ID, discoveredLeader)
 
-			// Retry with new leader
 			err := c.ConnectToNode(discoveredLeader)
 			if err == nil {
 				ctx2, cancel2 := context.WithTimeout(context.Background(), 3*time.Second) // Client Requests: 3s
@@ -508,7 +442,6 @@ func (c *Client) SendTransaction(sender, receiver string, amount int) error {
 					c.CurrentLeader = int(reply2.LeaderId)
 					c.mu.Unlock()
 
-					// Record the request completion time for benchmarking
 					duration := time.Since(startTime)
 					c.benchStats.RecordRequest(duration)
 
@@ -519,7 +452,6 @@ func (c *Client) SendTransaction(sender, receiver string, amount int) error {
 			}
 		}
 
-		// If discovery/retry failed, broadcast to all nodes
 		fmt.Printf("[Client %s] Broadcasting to all nodes due to leader failure...\n", c.ID)
 		return c.broadcastTransaction(request, startTime)
 	}
@@ -528,7 +460,6 @@ func (c *Client) SendTransaction(sender, receiver string, amount int) error {
 	c.CurrentLeader = int(reply.LeaderId)
 	c.mu.Unlock()
 
-	// Record the request completion time for benchmarking (silently in background)
 	duration := time.Since(startTime)
 	c.benchStats.RecordRequest(duration)
 
@@ -538,7 +469,6 @@ func (c *Client) SendTransaction(sender, receiver string, amount int) error {
 	return nil
 }
 
-// isConsensusFailure checks if the error is due to lack of majority quorum
 func isConsensusFailure(err error) bool {
 	if err == nil {
 		return false
@@ -549,20 +479,18 @@ func isConsensusFailure(err error) bool {
 		strings.Contains(errMsg, "Failed to get majority")
 }
 
-// broadcastTransaction broadcasts transaction to nodes in the correct cluster when leader is unknown
 func (c *Client) broadcastTransaction(request *pb.ClientRequest, startTime time.Time) error {
-	// Determine which cluster nodes to broadcast to based on client ID
 	expectedLeader := getClusterLeaderForAccount(c.ID)
 	var clusterNodes []int
 
 	if expectedLeader == 1 {
-		clusterNodes = []int{1, 2, 3} // Cluster 1
+		clusterNodes = []int{1, 2, 3}
 	} else if expectedLeader == 4 {
-		clusterNodes = []int{4, 5, 6} // Cluster 2
+		clusterNodes = []int{4, 5, 6}
 	} else if expectedLeader == 7 {
-		clusterNodes = []int{7, 8, 9} // Cluster 3
+		clusterNodes = []int{7, 8, 9}
 	} else {
-		clusterNodes = []int{1, 2, 3} // Default to Cluster 1
+		clusterNodes = []int{1, 2, 3}
 	}
 
 	fmt.Printf("[Client %s] Broadcasting transaction to cluster nodes %v\n", c.ID, clusterNodes)
@@ -573,7 +501,7 @@ func (c *Client) broadcastTransaction(request *pb.ClientRequest, startTime time.
 			continue
 		}
 
-		ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second) // Client Requests: 3s
+		ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
 		client := c.Connections[nodeID]
 		reply, err := client.HandleClientRequest(ctx, request)
 		cancel()
@@ -583,7 +511,6 @@ func (c *Client) broadcastTransaction(request *pb.ClientRequest, startTime time.
 			c.CurrentLeader = int(reply.LeaderId)
 			c.mu.Unlock()
 
-			// Record the request completion time for benchmarking
 			duration := time.Since(startTime)
 			c.benchStats.RecordRequest(duration)
 
@@ -603,21 +530,19 @@ type Transaction struct {
 	Sender       string
 	Receiver     string
 	Amount       int
-	IsReadOnly   bool // True for balance queries (sender only)
-	IsFailCmd    bool // True for F(ni) commands
-	IsRecoverCmd bool // True for R(ni) commands
-	NodeID       int  // Node ID for F/R commands
-	IsLeaderFail bool // True if this is an LF marker (legacy)
+	IsReadOnly   bool
+	IsFailCmd    bool
+	IsRecoverCmd bool
+	NodeID       int
+	IsLeaderFail bool
 }
 
-// TestSet represents a set of transactions for testing
 type TestSet struct {
 	SetNumber    int
 	Transactions []Transaction
 	LiveNodes    []int
 }
 
-// LoadTestCases loads test cases from CSV file
 func LoadTestCases(filename string) ([]TestSet, error) {
 	fmt.Printf("[TestLoader] Loading test cases from %s\n", filename)
 
@@ -678,10 +603,8 @@ func LoadTestCases(filename string) ([]TestSet, error) {
 			}
 		}
 
-		// Parse transaction or LF marker
 		if record[1] != "" {
 			if record[1] == "LF" {
-				// Leader failure marker
 				if currentSet != nil {
 					currentSet.Transactions = append(currentSet.Transactions, Transaction{
 						IsLeaderFail: true,
@@ -704,15 +627,9 @@ func LoadTestCases(filename string) ([]TestSet, error) {
 	return testSets, nil
 }
 
-// parseTransaction parses various transaction formats:
-// - (sender, receiver, amount) for transfer
-// - (sender) for read-only balance query
-// - F(ni) for node failure
-// - R(ni) for node recovery
 func parseTransaction(transStr string) *Transaction {
 	transStr = strings.TrimSpace(transStr)
 
-	// Check for F(ni) command
 	if strings.HasPrefix(transStr, "F(") && strings.HasSuffix(transStr, ")") {
 		nodeStr := strings.TrimPrefix(transStr, "F(")
 		nodeStr = strings.TrimSuffix(nodeStr, ")")
@@ -726,7 +643,6 @@ func parseTransaction(transStr string) *Transaction {
 		}
 	}
 
-	// Check for R(ni) command
 	if strings.HasPrefix(transStr, "R(") && strings.HasSuffix(transStr, ")") {
 		nodeStr := strings.TrimPrefix(transStr, "R(")
 		nodeStr = strings.TrimSuffix(nodeStr, ")")
@@ -740,11 +656,9 @@ func parseTransaction(transStr string) *Transaction {
 		}
 	}
 
-	// Parse standard transaction
 	transStr = strings.Trim(transStr, "()")
 	parts := strings.Split(transStr, ",")
 
-	// Read-only transaction: (sender)
 	if len(parts) == 1 {
 		sender := strings.TrimSpace(parts[0])
 		return &Transaction{
@@ -753,7 +667,6 @@ func parseTransaction(transStr string) *Transaction {
 		}
 	}
 
-	// Transfer transaction: (sender, receiver, amount)
 	if len(parts) == 3 {
 		sender := strings.TrimSpace(parts[0])
 		receiver := strings.TrimSpace(parts[1])
@@ -772,11 +685,9 @@ func parseTransaction(transStr string) *Transaction {
 	return nil
 }
 
-// RunSingleTransaction executes a single transaction for testing
 func RunSingleTransaction(nodeAddresses map[int]string, sender, receiver string, amount int) error {
 	client := NewClient(sender, nodeAddresses)
 
-	// Connect to node 1 (assumed leader)
 	err := client.ConnectToNode(1)
 	if err != nil {
 		return fmt.Errorf("failed to connect: %v", err)
@@ -785,26 +696,22 @@ func RunSingleTransaction(nodeAddresses map[int]string, sender, receiver string,
 	return client.SendTransaction(sender, receiver, amount)
 }
 
-// setNodeStatuses sets the active/inactive status for all nodes based on live nodes list
 func setNodeStatuses(nodeAddresses map[int]string, liveNodes []int) error {
 	fmt.Printf("\n=== Setting Node Statuses ===\n")
 
-	// Create a map for quick lookup of live nodes
 	liveNodesMap := make(map[int]bool)
 	for _, nodeID := range liveNodes {
 		liveNodesMap[nodeID] = true
 	}
 
-	// Set status for each node
 	for nodeID, address := range nodeAddresses {
 		isActive := liveNodesMap[nodeID]
 
 		conn, err := grpc.Dial(address, grpc.WithTransportCredentials(insecure.NewCredentials()))
 		if err != nil {
-			fmt.Printf("❌ Failed to connect to node %d: %v\n", nodeID, err)
+			fmt.Printf(" Failed to connect to node %d: %v\n", nodeID, err)
 			continue
 		}
-		// Important: Close connection immediately, not with defer (defer in loop accumulates)
 
 		client := pb.NewPaxosNodeClient(conn)
 		ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second) // Client Requests: 3s
@@ -814,8 +721,8 @@ func setNodeStatuses(nodeAddresses map[int]string, liveNodes []int) error {
 		}
 
 		res, err := client.SetNodeStatus(ctx, req)
-		cancel()     // Cancel immediately
-		conn.Close() // Close immediately
+		cancel()
+		conn.Close()
 
 		if err != nil {
 			fmt.Printf("{WARN} Failed to set status for node %d: %v\n", nodeID, err)
@@ -836,7 +743,6 @@ func setNodeStatuses(nodeAddresses map[int]string, liveNodes []int) error {
 	return nil
 }
 
-// flushSystemState calls FlushState RPC on all nodes to reset state between test sets
 func flushSystemState(nodeAddresses map[int]string) error {
 	var wg sync.WaitGroup
 	errorChan := make(chan error, 9)
@@ -881,7 +787,6 @@ func flushSystemState(nodeAddresses map[int]string) error {
 	wg.Wait()
 	close(errorChan)
 
-	// Collect errors
 	var errors []string
 	for err := range errorChan {
 		errors = append(errors, err.Error())
@@ -894,18 +799,14 @@ func flushSystemState(nodeAddresses map[int]string) error {
 	return nil
 }
 
-// getClusterForAccount determines which cluster maintains an account
-// Returns cluster number (1, 2, or 3)
 func getClusterForAccount(accountID int) int {
 	shardMappingMu.RLock()
 	defer shardMappingMu.RUnlock()
 
-	// Check custom mapping first
 	if cluster, exists := shardMapping[accountID]; exists {
 		return cluster
 	}
 
-	// Fall back to default range-based mapping
 	if accountID >= 1 && accountID <= 3000 {
 		return 1
 	} else if accountID >= 3001 && accountID <= 6000 {
@@ -914,21 +815,17 @@ func getClusterForAccount(accountID int) int {
 		return 3
 	}
 
-	return 1 // Default
+	return 1
 }
 
-// getClusterLeaderForAccount determines which cluster leader to contact based on account ID
-// Returns the leader node ID (1 for C1, 4 for C2, 7 for C3)
 func getClusterLeaderForAccount(accountID string) int {
-	// Parse as integer
 	id, err := strconv.Atoi(accountID)
 	if err != nil {
-		return 1 // Default to cluster 1 leader
+		return 1
 	}
 
 	cluster := getClusterForAccount(id)
 
-	// Map cluster to leader node ID
 	switch cluster {
 	case 1:
 		return 1
@@ -941,32 +838,27 @@ func getClusterLeaderForAccount(accountID string) int {
 	}
 }
 
-// RunTestSet executes a complete test set with retry support
 func RunTestSet(nodeAddresses map[int]string, testSet TestSet, clientInstances map[string]*Client, retryQueue *RetryQueue, globalBenchStats *BenchmarkStats, testSetStats *BenchmarkStats) error {
 	fmt.Printf("\n=== Executing Test Set %d ===\n", testSet.SetNumber)
 	fmt.Printf("Live nodes: %v\n", testSet.LiveNodes)
 	fmt.Printf("Transactions: %d\n", len(testSet.Transactions))
 
-	// Clear transaction history for new test set (keep only last set for resharding)
 	transactionHistoryMu.Lock()
 	transactionHistory = make([]ReshardTransaction, 0)
 	transactionHistoryMu.Unlock()
 
-	// Set node statuses before executing transactions
 	err := setNodeStatuses(nodeAddresses, testSet.LiveNodes)
 	if err != nil {
 		fmt.Printf("Warning: Failed to set node statuses: %v\n", err)
 	}
 
-	// Small delay to ensure status propagation
-	time.Sleep(100 * time.Millisecond) // Status propagation: 100ms (optimized)
+	time.Sleep(100 * time.Millisecond)
 
 	successCount := 0
 	failureCount := 0
 	consensusFailureCount := 0
 
 	for i, trans := range testSet.Transactions {
-		// Handle F(ni) - Node Failure command
 		if trans.IsFailCmd {
 			fmt.Printf("\n=== F(n%d) - Failing Node %d ===\n", trans.NodeID, trans.NodeID)
 			conn, err := grpc.Dial(nodeAddresses[trans.NodeID], grpc.WithTransportCredentials(insecure.NewCredentials()))
@@ -980,11 +872,10 @@ func RunTestSet(nodeAddresses map[int]string, testSet TestSet, clientInstances m
 					fmt.Printf("✓ Node %d set to INACTIVE\n", trans.NodeID)
 				}
 			}
-			time.Sleep(100 * time.Millisecond) // Failure propagation: 100ms (optimized)
+			time.Sleep(100 * time.Millisecond)
 			continue
 		}
 
-		// Handle R(ni) - Node Recovery command
 		if trans.IsRecoverCmd {
 			fmt.Printf("\n=== R(n%d) - Recovering Node %d ===\n", trans.NodeID, trans.NodeID)
 			conn, err := grpc.Dial(nodeAddresses[trans.NodeID], grpc.WithTransportCredentials(insecure.NewCredentials()))
@@ -998,22 +889,18 @@ func RunTestSet(nodeAddresses map[int]string, testSet TestSet, clientInstances m
 					fmt.Printf("✓ Node %d set to ACTIVE\n", trans.NodeID)
 				}
 			}
-			time.Sleep(100 * time.Millisecond) // Recovery propagation: 100ms (optimized)
+			time.Sleep(100 * time.Millisecond)
 			continue
 		}
 
-		// Handle Leader Failure (LF) marker
 		if trans.IsLeaderFail {
 			fmt.Printf("\n === LEADER FAILURE TRIGGERED ===\n")
 			fmt.Printf("Simulating leader crash...\n")
 
-			// Assume the first live node is the current leader
-			// In a real system, this would be tracked, but for testing we use the first live node
 			currentLeader := testSet.LiveNodes[0]
 
 			fmt.Printf("Setting node %d (current leader) to INACTIVE\n", currentLeader)
 
-			// Set the current leader to inactive
 			conn, err := grpc.Dial(nodeAddresses[currentLeader], grpc.WithTransportCredentials(insecure.NewCredentials()))
 			if err == nil {
 				client := pb.NewPaxosNodeClient(conn)
@@ -1023,7 +910,6 @@ func RunTestSet(nodeAddresses map[int]string, testSet TestSet, clientInstances m
 				conn.Close()
 			}
 
-			// Remove the failed leader from the live nodes list for subsequent transactions
 			newLiveNodes := make([]int, 0)
 			for _, nodeID := range testSet.LiveNodes {
 				if nodeID != currentLeader {
@@ -1035,20 +921,16 @@ func RunTestSet(nodeAddresses map[int]string, testSet TestSet, clientInstances m
 			fmt.Printf("Leader failure simulated. Remaining live nodes: %v\n", testSet.LiveNodes)
 			fmt.Printf("⏱️  Waiting for other nodes to detect failure and start election...\n")
 
-			// Wait for leader election to occur
-			// Leader Detection: 2s + Election Coordination: ~2s
 			time.Sleep(4 * time.Second)
 
 			fmt.Printf(" Leader election should be complete. Continuing with transactions...\n\n")
 			continue
 		}
 
-		// Handle read-only transaction (balance query)
 		if trans.IsReadOnly {
 			fmt.Printf("Transaction %d/%d: Balance query for %s\n",
 				i+1, len(testSet.Transactions), trans.Sender)
 
-			// Determine which cluster leader to query
 			leaderNode := getClusterLeaderForAccount(trans.Sender)
 			conn, err := grpc.Dial(nodeAddresses[leaderNode], grpc.WithTransportCredentials(insecure.NewCredentials()))
 			if err == nil {
@@ -1075,7 +957,6 @@ func RunTestSet(nodeAddresses map[int]string, testSet TestSet, clientInstances m
 		fmt.Printf("Transaction %d/%d: (%s->%s,%d)\n",
 			i+1, len(testSet.Transactions), trans.Sender, trans.Receiver, trans.Amount)
 
-		// Track transaction for resharding analysis (read-write only)
 		senderID, _ := strconv.Atoi(trans.Sender)
 		receiverID, _ := strconv.Atoi(trans.Receiver)
 		if senderID > 0 && receiverID > 0 {
@@ -1088,22 +969,18 @@ func RunTestSet(nodeAddresses map[int]string, testSet TestSet, clientInstances m
 			transactionHistoryMu.Unlock()
 		}
 
-		// Get or create client instance (maintain state across transactions)
 		client, exists := clientInstances[trans.Sender]
 		if !exists {
 			client = NewClient(trans.Sender, nodeAddresses)
 			clientInstances[trans.Sender] = client
 		}
 
-		// Determine correct cluster leader based on sender account
 		clusterLeader := getClusterLeaderForAccount(trans.Sender)
 
-		// Update client's current leader to the correct cluster leader
 		client.mu.Lock()
 		client.CurrentLeader = clusterLeader
 		client.mu.Unlock()
 
-		// Check if cluster leader is in live nodes list
 		isLeaderLive := false
 		for _, nodeID := range testSet.LiveNodes {
 			if nodeID == clusterLeader {
@@ -1112,7 +989,6 @@ func RunTestSet(nodeAddresses map[int]string, testSet TestSet, clientInstances m
 			}
 		}
 
-		// Try to connect to the correct cluster leader first
 		connected := false
 		if isLeaderLive {
 			if client.ConnectToNode(clusterLeader) == nil {
@@ -1120,9 +996,7 @@ func RunTestSet(nodeAddresses map[int]string, testSet TestSet, clientInstances m
 			}
 		}
 
-		// If leader unavailable, try other nodes in the same cluster
 		if !connected {
-			// Determine cluster range for sender
 			var clusterNodes []int
 			if clusterLeader == 1 {
 				clusterNodes = []int{1, 2, 3}
@@ -1133,7 +1007,6 @@ func RunTestSet(nodeAddresses map[int]string, testSet TestSet, clientInstances m
 			}
 
 			for _, nodeID := range clusterNodes {
-				// Check if node is live
 				for _, liveNode := range testSet.LiveNodes {
 					if liveNode == nodeID && client.ConnectToNode(nodeID) == nil {
 						connected = true
@@ -1147,11 +1020,10 @@ func RunTestSet(nodeAddresses map[int]string, testSet TestSet, clientInstances m
 		}
 
 		if !connected {
-			fmt.Printf("❌ Failed to connect to cluster nodes for account %s\n", trans.Sender)
+			fmt.Printf(" Failed to connect to cluster nodes for account %s\n", trans.Sender)
 			failureCount++
 			// Add to retry queue for background processing
 			if retryQueue != nil {
-				// This is a skip (no reply), retry it
 				retryQueue.AddFailedTransaction(trans.Sender, trans.Receiver, trans.Amount, trans.Sender, false)
 			}
 			continue
@@ -1159,22 +1031,17 @@ func RunTestSet(nodeAddresses map[int]string, testSet TestSet, clientInstances m
 
 		err := client.SendTransaction(trans.Sender, trans.Receiver, trans.Amount)
 		if err != nil {
-			// Check if it's an explicit abort (per Q&A: don't retry aborted transactions)
 			isAborted := strings.Contains(err.Error(), "aborted") || strings.Contains(err.Error(), "ABORT")
 
-			// Check if it's a consensus failure (skip - should retry)
 			if isConsensusFailure(err) {
 				consensusFailureCount++
-				// Add to retry queue for background retry (skip = retry)
 				if retryQueue != nil {
 					retryQueue.AddFailedTransaction(trans.Sender, trans.Receiver, trans.Amount, trans.Sender, false)
 				}
 			} else if isAborted {
-				// Transaction was aborted - don't retry per Q&A
 				fmt.Printf(" TRANSACTION ABORTED (will not retry): %v\n", err)
 				failureCount++
 			} else {
-				// Other failure - retry it (skip)
 				fmt.Printf(" TRANSACTION FAILED: %v\n", err)
 				failureCount++
 				if retryQueue != nil {
@@ -1185,15 +1052,12 @@ func RunTestSet(nodeAddresses map[int]string, testSet TestSet, clientInstances m
 			successCount++
 		}
 
-		// No artificial delay - process transactions as fast as possible
 	}
 
-	// Print summary
 	fmt.Printf("\n Test Set %d Summary:\n", testSet.SetNumber)
 	fmt.Printf("    Successful: %d\n", successCount)
 	fmt.Printf("    Failures: %d\n", failureCount)
 
-	// Aggregate benchmark stats from all clients in this test set to global and test-set stats
 	for _, client := range clientInstances {
 		count, _, _, _ := client.benchStats.GetStats()
 		if count > 0 {
@@ -1210,7 +1074,6 @@ func RunTestSet(nodeAddresses map[int]string, testSet TestSet, clientInstances m
 	return nil
 }
 
-// runBenchmarkWorkload runs the SmallBank benchmark workload generator
 func runBenchmarkWorkload(nodeAddresses map[int]string) {
 	scanner := bufio.NewScanner(os.Stdin)
 
@@ -1220,7 +1083,6 @@ func runBenchmarkWorkload(nodeAddresses map[int]string) {
 	fmt.Println("\nThis benchmark generates synthetic workload for testing distributed")
 	fmt.Println("transaction processing with configurable parameters.")
 
-	// Get number of transactions
 	fmt.Print("\nNumber of transactions to generate [default: 50]: ")
 	scanner.Scan()
 	numTxStr := scanner.Text()
@@ -1231,7 +1093,6 @@ func runBenchmarkWorkload(nodeAddresses map[int]string) {
 		}
 	}
 
-	// Get read-only percentage
 	fmt.Print("Percentage of read-only transactions (0-100) [default: 20]: ")
 	scanner.Scan()
 	readOnlyStr := scanner.Text()
@@ -1243,7 +1104,6 @@ func runBenchmarkWorkload(nodeAddresses map[int]string) {
 	}
 	readOnlyRatio := readOnlyPct / 100.0
 
-	// Get intra-shard percentage
 	fmt.Print("Percentage of intra-shard transactions (0-100) [default: 70]: ")
 	scanner.Scan()
 	intraShardStr := scanner.Text()
@@ -1615,7 +1475,6 @@ func main() {
 func showInteractiveMenu(nodeAddresses map[int]string, testSetStats *BenchmarkStats) {
 	scanner := bufio.NewScanner(os.Stdin)
 	for {
-		// Show the menu
 		fmt.Println("\nSelect an option:")
 		fmt.Println("1. PrintDB - Show modified account balances from all nodes")
 		fmt.Println("2. PrintBalance - Get balance for a specific client ID")
@@ -1623,17 +1482,15 @@ func showInteractiveMenu(nodeAddresses map[int]string, testSetStats *BenchmarkSt
 		fmt.Println("4. Performance - Show throughput and latency metrics")
 		fmt.Println("5. PrintReshard - Analyze and optimize data sharding")
 		fmt.Println("6. Continue to next test set")
+		fmt.Println("7. SmallBank Benchmark - Generate and execute workload")
 
-		// Read user input
 		scanner.Scan()
 		input := scanner.Text()
 
-		// Handle the input
 		switch input {
 		case "1":
 			printDB(nodeAddresses)
 		case "2":
-			// Get client ID from user
 			fmt.Print("Enter client ID (account ID): ")
 			scanner.Scan()
 			clientID := scanner.Text()
