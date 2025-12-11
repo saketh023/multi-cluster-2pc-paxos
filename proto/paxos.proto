@@ -1,0 +1,220 @@
+syntax = "proto3";
+
+package paxos;
+
+option go_package = "./proto";
+
+message Transaction {
+  string sender = 1;
+  string receiver = 2;
+  int32 amount = 3;
+}
+
+message BallotNumber {
+  int32 number = 1;
+  int32 node_id = 2;
+}
+
+message ClientRequest {
+  Transaction transaction = 1;
+  int64 timestamp = 2;
+  string client_id = 3;
+  string request_type = 4;
+}
+
+message AcceptLogEntry {
+  BallotNumber accept_num = 1;
+  int32 accept_seq = 2;
+  ClientRequest accept_val = 3;
+  string phase = 4; // For 2PC: "P" (PREPARE), "C" (COMMIT), "A" (ABORT), "" (normal)
+}
+
+message PrepareMessage {
+  BallotNumber ballot = 1;
+  int32 node_id = 2;
+}
+
+message AckMessage {
+  BallotNumber ballot = 1;
+  repeated AcceptLogEntry accept_log = 2;
+  int32 node_id = 3;
+}
+
+message AcceptMessage {
+  BallotNumber ballot = 1;
+  int32 sequence_number = 2;
+  ClientRequest client_request = 3;
+  int32 node_id = 4;
+  string phase = 5; // For 2PC: "P" (PREPARE), "C" (COMMIT), "A" (ABORT), "" (normal)
+}
+
+message AcceptedMessage {
+  BallotNumber ballot = 1;
+  int32 sequence_number = 2;
+  ClientRequest client_request = 3;
+  int32 node_id = 4;
+}
+
+message CommitMessage {
+  BallotNumber ballot = 1;
+  int32 sequence_number = 2;
+  ClientRequest client_request = 3;
+  int32 node_id = 4;
+  string phase = 5; // For 2PC: "P" (PREPARE), "C" (COMMIT), "A" (ABORT), "" (normal)
+}
+
+message ReplyMessage {
+  BallotNumber ballot = 1;
+  int64 timestamp = 2;
+  string client_id = 3;
+  string result = 4;
+  int32 leader_id = 5;
+}
+
+message NewViewMessage {
+  BallotNumber ballot = 1;
+  repeated AcceptLogEntry accept_log = 2;
+  int32 node_id = 3;
+}
+
+message Response {
+  bool success = 1;
+  string message = 2;
+}
+
+message BalanceRequest {}
+
+message BalanceResponse {
+  map<string, int32> balances = 1;
+}
+
+message LogRequest {}
+
+message LogEntry {
+  int32 sequence_number = 1;
+  string transaction_info = 2;
+  string status = 3;
+  int64 timestamp = 4;
+}
+
+message LogResponse {
+  repeated LogEntry entries = 1;
+  int32 node_id = 2;
+  bool is_leader = 3;
+  bool is_active = 4;
+}
+
+message SetNodeStatusRequest {
+  bool is_active = 1;
+}
+
+message CommittedLogEntry {
+  int32 sequence_number = 1;
+  string sender = 2;
+  string receiver = 3;
+  int32 amount = 4;
+  int64 timestamp = 5;
+  string client_id = 6;
+}
+
+message CommittedLogResponse {
+  repeated CommittedLogEntry entries = 1;
+  int32 last_executed_seq = 2;
+}
+
+message Empty {}
+
+message GetLeaderRequest {}
+
+message GetLeaderResponse {
+  int32 leader_id = 1;
+  bool is_leader = 2;
+  bool is_active = 3;
+  string leader_address = 4;
+}
+
+message NewViewHistoryEntry {
+  BallotNumber ballot = 1;
+  int32 leader_id = 2;
+  repeated AcceptLogEntry accept_log = 3;
+  int64 timestamp_ms = 4;
+}
+
+message GetNewViewHistoryRequest {}
+
+message GetNewViewHistoryResponse {
+  repeated NewViewHistoryEntry entries = 1;
+  int32 node_id = 2;
+}
+
+message GetStatusRequest {
+  int32 sequence_number = 1;
+}
+
+message GetStatusResponse {
+  int32 node_id = 1;
+  string status = 2;
+  string transaction_info = 3;
+  BallotNumber ballot = 4;
+  string client_id = 5;
+  int64 timestamp = 6;
+}
+
+message FlushStateRequest {}
+
+// Two-Phase Commit messages for cross-shard transactions
+message TwoPhaseCommitPrepare {
+  string transaction_id = 1;
+  string sender = 2;
+  string receiver = 3;
+  int32 amount = 4;
+  int32 coordinator_node_id = 5;
+  int32 coordinator_cluster_id = 6;
+  int64 timestamp = 7;
+}
+
+message TwoPhaseCommitResponse {
+  string transaction_id = 1;
+  string status = 2; // "PREPARED" or "ABORTED"
+  string message = 3;
+}
+
+message TwoPhaseCommitCommit {
+  string transaction_id = 1;
+  string sender = 2;
+  string receiver = 3;
+  int32 amount = 4;
+}
+
+message TwoPhaseCommitAbort {
+  string transaction_id = 1;
+  string sender = 2;
+  string receiver = 3;
+  int32 amount = 4;
+}
+
+message TwoPhaseCommitAck {
+  string transaction_id = 1;
+  string status = 2; // "COMMITTED" or "ABORTED"
+}
+
+service PaxosNode {
+  rpc SendPrepare(PrepareMessage) returns (AckMessage);
+  rpc SendAccept(AcceptMessage) returns (AcceptedMessage);
+  rpc SendCommit(CommitMessage) returns (Response);
+  rpc SendNewView(NewViewMessage) returns (Response);
+  rpc HandleClientRequest(ClientRequest) returns (ReplyMessage);
+  rpc GetBalance(BalanceRequest) returns (BalanceResponse);
+  rpc GetLogs(LogRequest) returns (LogResponse);
+  rpc SetNodeStatus(SetNodeStatusRequest) returns (Response);
+  rpc GetCommittedLog(Empty) returns (CommittedLogResponse);
+  rpc Ping(Empty) returns (Response);
+  rpc GetLeader(GetLeaderRequest) returns (GetLeaderResponse);
+  rpc GetNewViewHistory(GetNewViewHistoryRequest) returns (GetNewViewHistoryResponse);
+  rpc GetStatus(GetStatusRequest) returns (GetStatusResponse);
+  rpc FlushState(FlushStateRequest) returns (Response);
+  // Two-Phase Commit RPCs
+  rpc HandleTwoPhaseCommitPrepare(TwoPhaseCommitPrepare) returns (TwoPhaseCommitResponse);
+  rpc HandleTwoPhaseCommitCommit(TwoPhaseCommitCommit) returns (TwoPhaseCommitAck);
+  rpc HandleTwoPhaseCommitAbort(TwoPhaseCommitAbort) returns (TwoPhaseCommitAck);
+}
